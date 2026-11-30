@@ -1555,9 +1555,7 @@ impl Manager {
             return self.run_torrent(id, rec, progress, cancel, &settings).await;
         }
         if rec.kind == DownloadKind::Ftp {
-            return self
-                .run_ftp(id, rec, segs, progress, limiter, cancel, &settings)
-                .await;
+            return self.run_ftp(id, rec, segs, progress, limiter, cancel).await;
         }
         self.refresh_source(id, &mut rec, &cancel).await?;
 
@@ -1775,8 +1773,8 @@ impl Manager {
         progress: Arc<Progress>,
         limiter: Arc<SpeedLimiter>,
         cancel: CancellationToken,
-        settings: &Settings,
     ) -> anyhow::Result<()> {
+        let settings = self.settings();
         let _ = std::fs::create_dir_all(&rec.save_dir);
         // a fresh look at the server: size, date and REST support may differ
         // from what the probe at add time saw

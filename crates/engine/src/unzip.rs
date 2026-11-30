@@ -35,7 +35,8 @@ fn find_eocd(data: &[u8]) -> anyhow::Result<usize> {
     let lowest = data.len().saturating_sub(22 + 65_535);
     let mut at = data.len() - 22;
     loop {
-        if u32_at(data, at)? == EOCD_SIG && at + 22 + u16_at(data, at + 20)? as usize == data.len() {
+        if u32_at(data, at)? == EOCD_SIG && at + 22 + u16_at(data, at + 20)? as usize == data.len()
+        {
             return Ok(at);
         }
         if at == lowest {
@@ -252,10 +253,8 @@ mod tests {
     }
 
     fn temp_dest(tag: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!(
-            "swiftget-unzip-test-{}-{tag}",
-            std::process::id()
-        ));
+        let dir =
+            std::env::temp_dir().join(format!("swiftget-unzip-test-{}-{tag}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir

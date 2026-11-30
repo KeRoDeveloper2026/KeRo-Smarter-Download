@@ -200,11 +200,9 @@ mod tests {
 
     #[test]
     fn long_download_switch() {
-        let r = parse(&args(&["--download", "https://example.com/x.bin"]))
-            .expect("a request");
+        let r = parse(&args(&["--download", "https://example.com/x.bin"])).expect("a request");
         assert_eq!(r.url, "https://example.com/x.bin");
-        let r = parse(&args(&["--download=https://example.com/y.bin"]))
-            .expect("a request");
+        let r = parse(&args(&["--download=https://example.com/y.bin"])).expect("a request");
         assert_eq!(r.url, "https://example.com/y.bin");
     }
 

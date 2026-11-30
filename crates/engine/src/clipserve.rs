@@ -57,8 +57,8 @@ impl ClipServer {
         let token = make_token();
         // bind with the standard library so this function need not be async;
         // tokio takes the listener over from there
-        let std_listener =
-            std::net::TcpListener::bind("127.0.0.1:0").context("could not start the clip server")?;
+        let std_listener = std::net::TcpListener::bind("127.0.0.1:0")
+            .context("could not start the clip server")?;
         let port = std_listener
             .local_addr()
             .context("could not start the clip server")?
@@ -75,19 +75,14 @@ impl ClipServer {
             content_type: Mutex::new(None),
         });
         let task = tokio::spawn(async move {
-            loop {
-                match listener.accept().await {
-                    Ok((stream, _)) => {
-                        let shared = shared.clone();
-                        let token = token.clone();
-                        tokio::spawn(async move {
-                            let mut stream = stream;
-                            let _ = handle(&mut stream, &shared, &token).await;
-                        });
-                    }
-                    // the listener is gone (or refuses): stop serving
-                    Err(_) => break,
-                }
+            // when accept fails the listener is gone (or refuses): stop serving
+            while let Ok((stream, _)) = listener.accept().await {
+                let shared = shared.clone();
+                let token = token.clone();
+                tokio::spawn(async move {
+                    let mut stream = stream;
+                    let _ = handle(&mut stream, &shared, &token).await;
+                });
             }
         });
         Ok(ClipServer {

@@ -70,7 +70,8 @@ impl std::fmt::Display for FtpStatus {
 impl std::error::Error for FtpStatus {}
 
 fn status_of(e: &anyhow::Error) -> Option<u16> {
-    e.chain().find_map(|c| c.downcast_ref::<FtpStatus>().map(|s| s.code))
+    e.chain()
+        .find_map(|c| c.downcast_ref::<FtpStatus>().map(|s| s.code))
 }
 
 // ---------------------------------------------------------------------------
@@ -243,7 +244,9 @@ fn parse_pasv(text: &str) -> Option<(String, u16)> {
     if nums.len() != 6 || nums.iter().any(|n| *n > 255) {
         return None;
     }
-    let port = (nums[4] as u16).checked_mul(256)?.checked_add(nums[5] as u16)?;
+    let port = (nums[4] as u16)
+        .checked_mul(256)?
+        .checked_add(nums[5] as u16)?;
     Some((
         format!("{}.{}.{}.{}", nums[0], nums[1], nums[2], nums[3]),
         port,
@@ -291,7 +294,7 @@ fn parse_size(text: &str) -> Option<u64> {
 
 enum Raw {
     Plain(TcpStream),
-    Tls(TlsStream<TcpStream>),
+    Tls(Box<TlsStream<TcpStream>>),
     /// the stream is being replaced (the moment of the TLS upgrade)
     Empty,
 }
@@ -304,7 +307,7 @@ impl AsyncRead for Raw {
     ) -> Poll<io::Result<()>> {
         match &mut *self {
             Raw::Plain(s) => Pin::new(s).poll_read(cx, buf),
-            Raw::Tls(s) => Pin::new(s).poll_read(cx, buf),
+            Raw::Tls(s) => Pin::new(s.as_mut()).poll_read(cx, buf),
             Raw::Empty => Poll::Ready(Ok(())),
         }
     }
@@ -318,7 +321,7 @@ impl AsyncWrite for Raw {
     ) -> Poll<io::Result<usize>> {
         match &mut *self {
             Raw::Plain(s) => Pin::new(s).poll_write(cx, data),
-            Raw::Tls(s) => Pin::new(s).poll_write(cx, data),
+            Raw::Tls(s) => Pin::new(s.as_mut()).poll_write(cx, data),
             Raw::Empty => Poll::Ready(Err(io::Error::new(
                 io::ErrorKind::BrokenPipe,
                 "the connection is being replaced",
@@ -328,14 +331,14 @@ impl AsyncWrite for Raw {
     fn poll_flush(mut self: Pin<&mut Self>, cx: &mut TaskContext<'_>) -> Poll<io::Result<()>> {
         match &mut *self {
             Raw::Plain(s) => Pin::new(s).poll_flush(cx),
-            Raw::Tls(s) => Pin::new(s).poll_flush(cx),
+            Raw::Tls(s) => Pin::new(s.as_mut()).poll_flush(cx),
             Raw::Empty => Poll::Ready(Ok(())),
         }
     }
     fn poll_shutdown(mut self: Pin<&mut Self>, cx: &mut TaskContext<'_>) -> Poll<io::Result<()>> {
         match &mut *self {
             Raw::Plain(s) => Pin::new(s).poll_shutdown(cx),
-            Raw::Tls(s) => Pin::new(s).poll_shutdown(cx),
+            Raw::Tls(s) => Pin::new(s.as_mut()).poll_shutdown(cx),
             Raw::Empty => Poll::Ready(Ok(())),
         }
     }
@@ -394,7 +397,10 @@ impl Control {
             ctl.upgrade_tls().await?;
             ctl.encrypted = true;
         }
-        let hello = ctl.read_reply().await.context("the server sent no greeting")?;
+        let hello = ctl
+            .read_reply()
+            .await
+            .context("the server sent no greeting")?;
         if hello.code != 220 {
             bail!(FtpStatus {
                 code: hello.code,
@@ -492,7 +498,7 @@ impl Control {
         match raw {
             Raw::Plain(tcp) => {
                 let wrapped = self.wrap(tcp).await?;
-                self.raw = Raw::Tls(wrapped);
+                self.raw = Raw::Tls(Box::new(wrapped));
                 Ok(())
             }
             other => {
@@ -626,7 +632,7 @@ impl Control {
             }
         };
         if self.data_tls {
-            Ok(Raw::Tls(self.wrap(tcp).await?))
+            Ok(Raw::Tls(Box::new(self.wrap(tcp).await?)))
         } else {
             Ok(Raw::Plain(tcp))
         }
@@ -663,12 +669,24 @@ pub async fn probe(url: &str, auth: &Option<(String, String)>) -> anyhow::Result
         .command(&format!("SIZE {}", parsed.path))
         .await
         .ok()
-        .and_then(|r| if r.code == 213 { parse_size(&r.text) } else { None });
+        .and_then(|r| {
+            if r.code == 213 {
+                parse_size(&r.text)
+            } else {
+                None
+            }
+        });
     let last_modified = ctl
         .command(&format!("MDTM {}", parsed.path))
         .await
         .ok()
-        .and_then(|r| if r.code == 213 { parse_mdtm(&r.text) } else { None });
+        .and_then(|r| {
+            if r.code == 213 {
+                parse_mdtm(&r.text)
+            } else {
+                None
+            }
+        });
     let rest = ctl.rest;
     let _ = ctl.command("QUIT").await;
     let file_name = crate::filename::from_url(url)
@@ -718,7 +736,13 @@ pub async fn run(job: FtpJob) -> anyhow::Result<()> {
             .command(&format!("SIZE {}", parsed.path))
             .await
             .ok()
-            .and_then(|r| if r.code == 213 { parse_size(&r.text) } else { None });
+            .and_then(|r| {
+                if r.code == 213 {
+                    parse_size(&r.text)
+                } else {
+                    None
+                }
+            });
         let rest = scout.rest;
         let _ = scout.command("QUIT").await;
         (rest, size)
@@ -861,11 +885,7 @@ impl Worker {
 
     /// Download one segment; a dropped connection is opened again and the
     /// segment goes on from the byte it had reached.
-    async fn download_segment(
-        &self,
-        ctl: &mut Option<Control>,
-        idx: usize,
-    ) -> anyhow::Result<()> {
+    async fn download_segment(&self, ctl: &mut Option<Control>, idx: usize) -> anyhow::Result<()> {
         let mut attempt = 0u32;
         loop {
             if self.cancel.is_cancelled() {
@@ -1111,7 +1131,10 @@ mod tests {
 
     #[test]
     fn epsv_answer() {
-        assert_eq!(parse_epsv("Entering Extended Passive Mode (|||6446|)"), Some(6446));
+        assert_eq!(
+            parse_epsv("Entering Extended Passive Mode (|||6446|)"),
+            Some(6446)
+        );
         assert_eq!(parse_epsv("229 (|||21|)"), Some(21));
         assert_eq!(parse_epsv("229 no port"), None);
     }

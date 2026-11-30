@@ -173,7 +173,10 @@ mod tests {
 
     #[test]
     fn parse_accepts_prefixes_and_normalizes_case() {
-        let e = Expected::parse("  SHA256:BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD ").unwrap();
+        let e = Expected::parse(
+            "  SHA256:BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD ",
+        )
+        .unwrap();
         assert_eq!(e.algo, Algo::Sha256);
         assert_eq!(e.hex, SHA256_ABC);
         let e = Expected::parse("md5:900150983CD24FB0D6963F7D28E17F72").unwrap();

@@ -56,7 +56,10 @@ pub fn read_frame(r: &mut impl Read) -> io::Result<Option<Vec<u8>>> {
 /// flush — the browser reads answers one frame at a time.
 pub fn write_frame(w: &mut impl Write, payload: &[u8]) -> io::Result<()> {
     let len = u32::try_from(payload.len()).map_err(|_| {
-        io::Error::new(io::ErrorKind::InvalidData, "the answer is too large to frame")
+        io::Error::new(
+            io::ErrorKind::InvalidData,
+            "the answer is too large to frame",
+        )
     })?;
     w.write_all(&len.to_le_bytes())?;
     w.write_all(payload)?;
@@ -116,8 +119,8 @@ fn dechunk(mut b: &[u8]) -> anyhow::Result<Vec<u8>> {
         let eol = find(b, b"\r\n").ok_or_else(|| anyhow!("a chunk without an end"))?;
         let size_text = String::from_utf8_lossy(&b[..eol]);
         let size_text = size_text.split(';').next().unwrap_or("").trim();
-        let size = usize::from_str_radix(size_text, 16)
-            .map_err(|_| anyhow!("a chunk with a bad size"))?;
+        let size =
+            usize::from_str_radix(size_text, 16).map_err(|_| anyhow!("a chunk with a bad size"))?;
         b = &b[eol + 2..];
         if size == 0 {
             return Ok(out);
@@ -148,13 +151,17 @@ fn post_to_app(port: u16, body: &[u8]) -> anyhow::Result<Vec<u8>> {
     stream.write_all(body)?;
     let mut raw = Vec::new();
     stream.read_to_end(&mut raw)?;
-    let split = find(&raw, b"\r\n\r\n").ok_or_else(|| anyhow!("the program's answer is not HTTP"))?;
+    let split =
+        find(&raw, b"\r\n\r\n").ok_or_else(|| anyhow!("the program's answer is not HTTP"))?;
     let head_text = String::from_utf8_lossy(&raw[..split]).into_owned();
     if !head_text.starts_with("HTTP/") {
         bail!("the program's answer is not HTTP");
     }
     let body = &raw[split + 4..];
-    if head_text.to_ascii_lowercase().contains("transfer-encoding: chunked") {
+    if head_text
+        .to_ascii_lowercase()
+        .contains("transfer-encoding: chunked")
+    {
         return dechunk(body);
     }
     Ok(body.to_vec())
@@ -205,7 +212,10 @@ mod tests {
         write_frame(&mut buf, b"second").unwrap();
         write_frame(&mut buf, b"").unwrap();
         let mut cursor = Cursor::new(buf);
-        assert_eq!(read_frame(&mut cursor).unwrap(), Some(b"{\"a\":1}".to_vec()));
+        assert_eq!(
+            read_frame(&mut cursor).unwrap(),
+            Some(b"{\"a\":1}".to_vec())
+        );
         assert_eq!(read_frame(&mut cursor).unwrap(), Some(b"second".to_vec()));
         assert_eq!(read_frame(&mut cursor).unwrap(), Some(Vec::new()));
         assert_eq!(read_frame(&mut cursor).unwrap(), None);

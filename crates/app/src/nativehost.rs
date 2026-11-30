@@ -53,10 +53,7 @@ pub fn manifest_json(
         );
     }
     if let Some(id) = firefox_extension_id {
-        m.insert(
-            "allowed_extensions".to_string(),
-            serde_json::json!([id]),
-        );
+        m.insert("allowed_extensions".to_string(), serde_json::json!([id]));
     }
     serde_json::Value::Object(m).to_string()
 }
@@ -71,9 +68,8 @@ pub fn install_host(
     firefox_extension_id: Option<&str>,
     api_port: u16,
 ) -> anyhow::Result<PathBuf> {
-    let bytes = std::fs::read(bundled_host).with_context(|| {
-        format!("could not read the bundled host {}", bundled_host.display())
-    })?;
+    let bytes = std::fs::read(bundled_host)
+        .with_context(|| format!("could not read the bundled host {}", bundled_host.display()))?;
     let digest = Sha256::digest(&bytes);
     let hex: String = digest.iter().map(|b| format!("{b:02x}")).collect();
 

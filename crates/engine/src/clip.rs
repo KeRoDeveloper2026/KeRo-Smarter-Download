@@ -47,8 +47,12 @@ impl ClipRequest {
     }
 
     fn validate(&self) -> Result<()> {
-        // NaN fails both comparisons, so it is refused here too
-        if !(self.from_secs >= 0.0) || !(self.to_secs > self.from_secs) {
+        // NaN is refused explicitly, then plain range checks apply
+        if self.from_secs.is_nan()
+            || self.to_secs.is_nan()
+            || self.from_secs < 0.0
+            || self.to_secs <= self.from_secs
+        {
             bail!(
                 "a clip needs a start at 0 or later and an end after it (got {} to {})",
                 fmt_secs(self.from_secs),
@@ -219,10 +223,21 @@ mod tests {
         assert_eq!(
             ffmpeg_args(&req(CutKind::Quick, false, "out.mp4")),
             strings(&[
-                "-hide_banner", "-loglevel", "error", "-y",
-                "-ss", "90", "-i", "http://127.0.0.1:9/t/video",
-                "-t", "60", "-c", "copy",
-                "-avoid_negative_ts", "make_zero", "out.mp4",
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-y",
+                "-ss",
+                "90",
+                "-i",
+                "http://127.0.0.1:9/t/video",
+                "-t",
+                "60",
+                "-c",
+                "copy",
+                "-avoid_negative_ts",
+                "make_zero",
+                "out.mp4",
             ])
         );
     }
@@ -232,10 +247,22 @@ mod tests {
         assert_eq!(
             ffmpeg_args(&req(CutKind::Exact, false, "out.mp4")),
             strings(&[
-                "-hide_banner", "-loglevel", "error", "-y",
-                "-i", "http://127.0.0.1:9/t/video",
-                "-ss", "90", "-t", "60",
-                "-c:v", "libx264", "-preset", "veryfast", "-c:a", "aac",
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-y",
+                "-i",
+                "http://127.0.0.1:9/t/video",
+                "-ss",
+                "90",
+                "-t",
+                "60",
+                "-c:v",
+                "libx264",
+                "-preset",
+                "veryfast",
+                "-c:a",
+                "aac",
                 "out.mp4",
             ])
         );
@@ -249,10 +276,22 @@ mod tests {
         assert_eq!(
             ffmpeg_args(&r),
             strings(&[
-                "-hide_banner", "-loglevel", "error", "-y",
-                "-i", "http://127.0.0.1:9/t/video",
-                "-ss", "1.5", "-t", "2.25", "-vn",
-                "-c:a", "libmp3lame", "-q:a", "2", "song.mp3",
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-y",
+                "-i",
+                "http://127.0.0.1:9/t/video",
+                "-ss",
+                "1.5",
+                "-t",
+                "2.25",
+                "-vn",
+                "-c:a",
+                "libmp3lame",
+                "-q:a",
+                "2",
+                "song.mp3",
             ])
         );
     }

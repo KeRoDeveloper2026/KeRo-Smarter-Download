@@ -11,6 +11,8 @@
 //! A separator is an item with id 0: it is drawn as a line and never
 //! reaches the labels, and a click can never carry its id.
 
+#![allow(dead_code)]
+
 /// One line of the menu.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Item {
@@ -125,12 +127,7 @@ pub fn show_popup(hwnd: *mut std::ffi::c_void, x: i32, y: i32, items: &[Item]) -
 
 /// Off Windows there is no native popup to show.
 #[cfg(not(windows))]
-pub fn show_popup(
-    _hwnd: *mut std::ffi::c_void,
-    _x: i32,
-    _y: i32,
-    _items: &[Item],
-) -> Option<u32> {
+pub fn show_popup(_hwnd: *mut std::ffi::c_void, _x: i32, _y: i32, _items: &[Item]) -> Option<u32> {
     None
 }
 

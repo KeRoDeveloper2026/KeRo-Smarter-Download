@@ -109,16 +109,23 @@ pub(crate) fn run_cut(ui: &Ui) {
     let weak = d.as_weak();
     let mgr = ui.ctx.mgr.clone();
     ui.ctx.rt.spawn(async move {
-        let result = cut_task(mgr, url, ffmpeg, from, to, kind, audio_only, output.clone()).await;
+        let job = CutJob {
+            url,
+            ffmpeg,
+            from,
+            to,
+            kind,
+            audio_only,
+            output: output.clone(),
+        };
+        let result = cut_task(mgr, job).await;
         let _ = slint::invoke_from_event_loop(move || {
             if let Some(d) = weak.upgrade() {
                 d.set_busy(false);
                 match result {
                     Ok(()) => {
                         d.set_message_error(false);
-                        d.set_message(
-                            tf("Saved: {}", &[&output.display().to_string()]).into(),
-                        );
+                        d.set_message(tf("Saved: {}", &[&output.display().to_string()]).into());
                     }
                     Err(e) => {
                         d.set_message_error(true);
@@ -132,9 +139,8 @@ pub(crate) fn run_cut(ui: &Ui) {
     });
 }
 
-/// Serve a remote video locally (only while the cut runs), then cut.
-async fn cut_task(
-    mgr: Arc<Manager>,
+/// Everything one clip cut needs, bundled for the worker.
+struct CutJob {
     url: String,
     ffmpeg: PathBuf,
     from: f64,
@@ -142,7 +148,19 @@ async fn cut_task(
     kind: CutKind,
     audio_only: bool,
     output: PathBuf,
-) -> anyhow::Result<()> {
+}
+
+/// Serve a remote video locally (only while the cut runs), then cut.
+async fn cut_task(mgr: Arc<Manager>, job: CutJob) -> anyhow::Result<()> {
+    let CutJob {
+        url,
+        ffmpeg,
+        from,
+        to,
+        kind,
+        audio_only,
+        output,
+    } = job;
     let local = PathBuf::from(&url);
     let (input, _server) = if local.is_file() {
         (url, None)
