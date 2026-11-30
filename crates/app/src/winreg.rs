@@ -142,8 +142,10 @@ mod imp {
         }
         buf.truncate(size as usize);
         let mut units: Vec<u16> = buf
-            .chunks_exact(2)
-            .map(|c| u16::from_le_bytes([c[0], c[1]]))
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|c| u16::from_le_bytes(*c))
             .collect();
         while units.last() == Some(&0) {
             units.pop();
