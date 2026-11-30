@@ -337,7 +337,9 @@ fn handle(mut req: Request, config: &impl Fn() -> String, on_event: &impl Fn(Api
             }
             match serde_json::from_str::<AddRequest>(&body) {
                 Ok(add)
-                    if (is_http(&add.url) || swiftget_engine::torrent::is_magnet(&add.url))
+                    if (is_http(&add.url)
+                        || swiftget_engine::torrent::is_magnet(&add.url)
+                        || swiftget_engine::ftp::is_ftp(&add.url))
                         && add.audio_url.as_deref().map(is_http).unwrap_or(true) =>
                 {
                     on_event(ApiEvent::Add(add));

@@ -1,0 +1,53 @@
+name: Legacy Windows 7 builds
+
+# Windows 7 / 8 / 8.1 builds (x86 and x64), made on Linux with MinGW —
+# see tools/legacy/build.sh. These replace the old nightly/MSVC
+# "Experimental" Win7 builds: stable Rust, msvcrt runtime, rustls TLS.
+# Manual only: run this, download the artifacts, and let the usual
+# Windows packaging consume the staged executables.
+on:
+  workflow_dispatch:
+
+jobs:
+  engine-tests:
+    name: Engine tests (host)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run the engine test suite
+        run: cargo test --locked -p swiftget-engine --no-fail-fast
+
+  legacy:
+    name: Windows 7 (${{ matrix.arch }})
+    needs: engine-tests
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86
+            target: i686-win7-windows-gnu
+          - arch: x64
+            target: x86_64-win7-windows-gnu
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rust-src
+      - name: Install MinGW and LLVM
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends mingw-w64 llvm
+      - name: Build for Windows 7 / 8 / 8.1
+        run: tools/legacy/build.sh "$RUNNER_TEMP/win7-stage" "${{ matrix.target }}"
+      - name: Verify the staged executable imports
+        run: |
+          exe="$RUNNER_TEMP/win7-stage/KeRoDownload-Win7-${{ matrix.arch }}.exe"
+          llvm-objdump -p "$exe" | grep -E "DLL Name|file format" || true
+          cat "$exe.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win7-${{ matrix.arch }}
+          path: ${{ runner.temp }}/win7-stage/
+          retention-days: 14

@@ -5,13 +5,17 @@
 slint::include_modules!();
 
 mod api;
+mod assoc;
 mod autostart;
 mod browser;
+mod cli;
+mod clip_ui;
 mod clipboard;
 mod extra;
 mod grab;
 mod i18n;
 mod media_import;
+mod nativehost;
 mod options;
 mod playlist;
 mod preview;
@@ -21,6 +25,8 @@ mod torrent_ui;
 mod tray;
 mod update;
 mod winfx;
+mod winmenu;
+mod winreg;
 
 use i18n::{t, tf};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, Timer, TimerMode, VecModel, Weak};
@@ -135,6 +141,7 @@ pub(crate) struct Ui {
     sched: Weak<SchedulerDialog>,
     sched_state: Rc<RefCell<scheduler::SchedState>>,
     grabber: Weak<GrabberDialog>,
+    clip: Weak<ClipDialog>,
     grab_state: Rc<RefCell<grab::GrabUi>>,
     tips: Weak<TipDialog>,
     refresh_dlg: Weak<RefreshDialog>,
@@ -198,8 +205,12 @@ fn install_crash_log() {
 
 fn main() -> anyhow::Result<()> {
     install_crash_log();
+    let argv: Vec<String> = std::env::args().skip(1).collect();
+    // a download handed over on the command line (scripts, other programs)
+    let cli_req = cli::parse(&argv);
     // started by Windows at sign-in: stay next to the clock, no window
-    let background = std::env::args().any(|a| a == "--background");
+    let background = argv.iter().any(|a| a == "--background")
+        || cli_req.as_ref().map(|r| r.silent).unwrap_or(false);
     let data_dir = default_data_dir();
     let port = Settings::load(&data_dir.join("settings.json")).browser_port;
 
@@ -218,6 +229,12 @@ fn main() -> anyhow::Result<()> {
     let server = match first {
         Ok(s) => Some(s),
         Err(_) => {
+            // a command-line download goes to the running instance
+            if let Some(req) = &cli_req {
+                if cli::forward_to_running(port, req) {
+                    return Ok(());
+                }
+            }
             if api::notify_existing(port) {
                 return Ok(());
             }
@@ -230,8 +247,38 @@ fn main() -> anyhow::Result<()> {
         .enable_all()
         .build()?;
     let mgr = Manager::new(rt.handle().clone(), data_dir.clone())?;
+    // a download handed over on the command line starts (or only queues)
+    // at once, with the folder and name it was given
+    if let Some(req) = &cli_req {
+        mgr.add(NewDownload {
+            url: req.url.clone(),
+            file_name: req.name.clone(),
+            save_dir: req.folder.clone(),
+            start: !req.queue_only,
+            ..NewDownload::default()
+        });
+    }
     // yt-dlp and ffmpeg: put back if missing, update silently once a day
     swiftget_engine::tools::spawn_updater(rt.handle(), mgr.client(), data_dir.clone());
+    // the browser native-messaging helper: when it ships next to the
+    // program, put its content-named copy and the browsers' manifests in
+    // place, so a browser can also reach the program without a local port
+    // (the Firefox add-in's id is fixed; Chromium's is set by its store
+    // listing and is passed once known)
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            let bundled_host = dir.join("kero-host.exe");
+            if bundled_host.exists() {
+                let _ = nativehost::install_host(
+                    &data_dir,
+                    &bundled_host,
+                    None,
+                    Some("kero-download@kero.app"),
+                    port,
+                );
+            }
+        }
+    }
 
     let main = MainWindow::new()?;
     let add = AddDialog::new()?;
@@ -246,6 +293,7 @@ fn main() -> anyhow::Result<()> {
     let countdown = CountdownDialog::new()?;
     let sched = SchedulerDialog::new()?;
     let grabber = GrabberDialog::new()?;
+    let clip_dlg = ClipDialog::new()?;
     let tips = TipDialog::new()?;
     let refresh_dlg = RefreshDialog::new()?;
     let playlist_dlg = PlaylistDialog::new()?;
@@ -299,6 +347,7 @@ fn main() -> anyhow::Result<()> {
         sched: sched.as_weak(),
         sched_state: Rc::new(RefCell::new(scheduler::SchedState::default())),
         grabber: grabber.as_weak(),
+        clip: clip_dlg.as_weak(),
         grab_state: Rc::new(RefCell::new(grab::GrabUi::default())),
         tips: tips.as_weak(),
         refresh_dlg: refresh_dlg.as_weak(),
@@ -998,6 +1047,20 @@ fn wire_main(ui: &Ui) {
     {
         let ui = ui.clone();
         main.on_grabber(move || grab::open_grabber(&ui));
+    }
+    {
+        let ui = ui.clone();
+        main.on_clip_dialog(move || clip_ui::open(&ui));
+    }
+    if let Some(d) = ui.clip.upgrade() {
+        let ui = ui.clone();
+        d.on_cut(move || clip_ui::run_cut(&ui));
+        let w = d.as_weak();
+        d.on_close_window(move || {
+            if let Some(d) = w.upgrade() {
+                let _ = d.hide();
+            }
+        });
     }
 
     {
@@ -2231,6 +2294,7 @@ pub(crate) fn open_add_dialog(
     }
     d.set_url(url.clone().into());
     d.set_description(SharedString::new());
+    d.set_checksum(SharedString::new());
     d.set_remember_path(false);
     d.set_size_text(SharedString::new());
     d.set_connections(s.connections() as i32);
@@ -2461,6 +2525,10 @@ fn confirm_add(ui: &Ui, start: bool) {
             pick_quality: None,
             early: false,
             start,
+            expected_checksum: {
+                let c = d.get_checksum().trim().to_string();
+                (!c.is_empty()).then_some(c)
+            },
             torrent_select: None,
         }
     };
@@ -3024,6 +3092,7 @@ fn row_of(v: &DownloadView, sel: bool) -> DownloadRow {
         (_, Some(d), _) => d.clone(),
         (_, _, DownloadKind::Dash) => tf("{}: video + audio", &[&t(&v.category)]),
         (_, _, DownloadKind::Hls) => tf("{}: stream", &[&t(&v.category)]),
+        (_, _, DownloadKind::Ftp) => tf("{}: FTP", &[&t(&v.category)]),
         (_, _, DownloadKind::Torrent) if v.status.is_running() => {
             tf("Torrent: {} peers", &[&v.active_connections])
         }

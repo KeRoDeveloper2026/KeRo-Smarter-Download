@@ -155,6 +155,9 @@ fn fill(ui: &Ui, d: &SettingsDialog, s: &Settings) {
     d.set_limiter_startup(s.limiter_on_startup);
     d.set_seed_minutes(s.torrent_seed_minutes.min(10080) as i32);
     d.set_torrent_upload(s.torrent_upload_kb.min(1_000_000) as i32);
+    d.set_torrent_default(assoc::is_torrent_default(
+        &std::env::current_exe().unwrap_or_default(),
+    ));
     show_lists(ui, d);
 }
 
@@ -262,6 +265,12 @@ fn read(ui: &Ui, d: &SettingsDialog, mut s: Settings) -> Result<Settings, String
     s.limiter_on_startup = d.get_limiter_startup();
     s.torrent_seed_minutes = d.get_seed_minutes().max(0) as u32;
     s.torrent_upload_kb = d.get_torrent_upload().max(0) as u64;
+    // the torrent file/link association lives in the registry, not in the
+    // settings file: apply it here, like "start with Windows" above
+    let exe = std::env::current_exe().unwrap_or_default();
+    if d.get_torrent_default() != assoc::is_torrent_default(&exe) {
+        let _ = assoc::set_torrent_default(d.get_torrent_default(), &exe);
+    }
     Ok(s)
 }
 

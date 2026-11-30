@@ -6,7 +6,11 @@ license.workspace = true
 description = "Download engine: multi-connection segmented downloads, resume, HLS, queue and scheduler"
 
 [features]
-legacy-win7 = ["dep:windows_i686_msvc_048", "dep:windows_x86_64_msvc_048"]
+# The Windows 7 / 8 / 8.1 builds (i686 + x86_64 win7-windows-gnu, MinGW):
+# TLS is the program's own (rustls, with Mozilla's root certificates and the
+# system's), because the TLS of those Windows versions (SChannel) lacks
+# TLS 1.3 / ALPN that many sites now require.
+legacy-win7 = ["reqwest/rustls-tls-webpki-roots", "reqwest/rustls-tls-native-roots"]
 
 [dependencies]
 anyhow.workspace = true
@@ -15,7 +19,20 @@ serde_json.workspace = true
 tokio.workspace = true
 tokio-util = "0.7"
 # default features = native TLS (SChannel on Windows), HTTP/2, charset, system proxy
-reqwest = { version = "0.12" }
+# native-tls-alpn: the connection says which protocol it speaks (ALPN), as
+# browsers do; without it some CDNs (Cloudflare) refuse the program (403)
+reqwest = { version = "0.12", features = ["native-tls-alpn"] }
+# a small send buffer towards ffmpeg (clipserve) and FTP data connections
+socket2 = "0.6"
+# checksum.rs (MD5 / SHA-1; SHA-2 is below)
+md-5 = "0.10"
+sha1 = "0.10"
+# unzip.rs (yt-dlp's folder build comes as a .zip)
+flate2 = "1"
+crc32fast = "1"
+# ftp.rs: FTP over TLS (explicit / implicit FTPS)
+native-tls = "0.2"
+tokio-native-tls = "0.3"
 chrono = { version = "0.4", features = ["serde"] }
 directories = "5"
 url = "2"
@@ -40,11 +57,3 @@ windows-sys = { version = "0.59", features = [
 
 [dev-dependencies]
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "time"] }
-
-# windows-targets 0.48 predates Rust's win7 vendor and does not select its
-# native import libraries there. Supply only the matching architecture.
-[target.'cfg(all(windows, target_arch = "x86"))'.dependencies]
-windows_i686_msvc_048 = { package = "windows_i686_msvc", version = "=0.48.5", optional = true }
-
-[target.'cfg(all(windows, target_arch = "x86_64"))'.dependencies]
-windows_x86_64_msvc_048 = { package = "windows_x86_64_msvc", version = "=0.48.5", optional = true }

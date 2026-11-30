@@ -7,7 +7,7 @@ import { ToolTip, DownloadRow, QueueRow, SegView, Cols, ColDef, CatRow, PairRow,
 export { DownloadRow, QueueRow, SegView, Cols, ColDef, CatRow, PairRow, LinkRow, Theme }
 export { FloatingDownload } from "floating.slint";
 export { BrowserRow } from "dialogs.slint";
-export { ConfirmDialog, ColumnsDialog, CategoryDialog, FindDialog, PropertiesDialog, DuplicateDialog, CountdownDialog, SchedulerDialog, GrabberDialog, TipDialog, RefreshDialog, SettingsDialog, PlaylistDialog, TorrentDialog, BrowserDialog, AboutDialog, UpdateDialog, WhatsNewDialog } from "dialogs.slint";
+export { ConfirmDialog, ColumnsDialog, CategoryDialog, FindDialog, PropertiesDialog, DuplicateDialog, CountdownDialog, SchedulerDialog, GrabberDialog, TipDialog, RefreshDialog, ClipDialog, SettingsDialog, PlaylistDialog, TorrentDialog, BrowserDialog, AboutDialog, UpdateDialog, WhatsNewDialog } from "dialogs.slint";
 
 component DownloadItem inherits Rectangle {
     in property <DownloadRow> data;
@@ -79,13 +79,19 @@ component DownloadItem inherits Rectangle {
     }
     property <length> menu-x;
     property <length> menu-y;
+    // the row's place in the visible part of the list (set by the list
+    // that creates the row), so the menu can keep itself inside it
+    in property <length> vis-top;
+    in property <length> vis-height;
     property <bool> done: root.data.state == 3;
     property <bool> can-resume: root.data.state == 2 || root.data.state == 4;
     property <bool> can-stop: root.data.state == 0 || root.data.state == 1;
     menu := PopupWindow {
-        // Arabic: the menu opens to the left of the mouse
-        x: Theme.rtl ? max(0px, root.menu-x - 260px) : root.menu-x;
-        y: root.menu-y;
+        // Arabic: the menu opens to the left of the mouse; and the menu
+        // stays inside the visible list: near the bottom edge it shifts
+        // up instead of running off the window and losing its last rows
+        x: Theme.rtl ? max(0px, root.menu-x - 260px) : min(root.menu-x, max(0px, root.width - 260px));
+        y: max(-root.vis-top, min(root.menu-y, root.vis-height - root.vis-top - self.height));
         width: 260px;
         height: menu-list.preferred-height;
         Rectangle {
@@ -584,6 +590,7 @@ export component MainWindow inherits ThemedWindow {
     callback find-next();
     callback grabber();
     callback playlist();
+    callback clip-dialog();
     callback torrent();
     callback browsers();
     callback about();
@@ -735,6 +742,12 @@ export component MainWindow inherits ThemedWindow {
                                 title: @tr("Download a playlist…");
                                 activated => {
                                     root.playlist();
+                                }
+                            }
+                            MenuItem {
+                                title: @tr("Download part of a video…");
+                                activated => {
+                                    root.clip-dialog();
                                 }
                             }
                             MenuItem {
@@ -1797,6 +1810,10 @@ export component MainWindow inherits ThemedWindow {
                                 // every row as wide as its columns: the mouse and
                                 // the highlight reach the name in Arabic too
                                 width: max(lv.visible-width, self.content-w);
+                                // where the row sits in the visible list, for
+                                // the right-click menu's edge keeping
+                                vis-top: self.y + lv.viewport-y;
+                                vis-height: lv.visible-height;
                                 data: r;
                                 queues: root.queues;
                                 cols: root.cols;
@@ -1942,6 +1959,8 @@ export component AddDialog inherits ThemedWindow {
     in-out property <bool> use-login;
     in-out property <string> user;
     in-out property <string> password;
+    // an expected checksum the finished file must match (optional)
+    in-out property <string> checksum;
     // a warning about the address (web page, duplicate...)
     in property <string> warning;
     // the server refused KeRo Smarter Download: offer the browser instead
@@ -2059,6 +2078,20 @@ export component AddDialog inherits ThemedWindow {
                     row: 4;
                     text <=> root.description;
                     placeholder-text: @tr("optional note");
+                }
+                Text {
+                    col: Theme.rtl ? 1 : 0;
+                    row: 5;
+                    horizontal-alignment: Theme.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
+                    text: @tr("Checksum");
+                    vertical-alignment: center;
+                    color: Theme.text;
+                }
+                LineEdit {
+                    col: Theme.rtl ? 0 : 1;
+                    row: 5;
+                    text <=> root.checksum;
+                    placeholder-text: @tr("optional, e.g. sha256:…");
                 }
             }
             VerticalLayout {

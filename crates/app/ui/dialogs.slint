@@ -1825,6 +1825,95 @@ export component TipDialog inherits ThemedWindow {
 
 // ------------------------------------------------------------------ Refresh download address
 
+export component ClipDialog inherits ThemedWindow {
+    // set for a moment so the window comes in front of the browser
+    in property <bool> front;
+    always-on-top: root.front;
+    title: @tr("Download part of a video");
+    preferred-width: 560px;
+    in-out property <string> url;
+    in-out property <string> from-text: "0:00";
+    in-out property <string> to-text: "0:10";
+    in-out property <bool> exact;
+    in-out property <bool> audio-only;
+    in-out property <bool> busy;
+    in property <string> message;
+    in property <bool> message-error;
+    callback cut();
+    callback close-window();
+    VerticalLayout {
+        padding: 16px;
+        spacing: 10px;
+        Label {
+            text: @tr("The video's address, or a file on this computer:");
+        }
+        LineEdit {
+            text <=> root.url;
+            placeholder-text: @tr("https://…");
+            enabled: !root.busy;
+        }
+        HRow {
+            spacing: 8px;
+            Label {
+                text: @tr("From");
+                vertical-alignment: center;
+            }
+            LineEdit {
+                text <=> root.from-text;
+                width: 90px;
+                placeholder-text: "0:00";
+                enabled: !root.busy;
+            }
+            Label {
+                text: @tr("To");
+                vertical-alignment: center;
+            }
+            LineEdit {
+                text <=> root.to-text;
+                width: 90px;
+                placeholder-text: "0:10";
+                enabled: !root.busy;
+            }
+            Rectangle {
+                horizontal-stretch: 1;
+            }
+        }
+        CheckBox {
+            text: @tr("Start exactly on the second (the picture is re-made, slower)");
+            checked <=> root.exact;
+            enabled: !root.busy && !root.audio-only;
+        }
+        CheckBox {
+            text: @tr("Sound only");
+            checked <=> root.audio-only;
+            enabled: !root.busy;
+        }
+        Text {
+            text: root.message;
+            color: root.message-error ? #e5484d : Theme.muted;
+            wrap: word-wrap;
+            overflow: elide;
+        }
+        HRow {
+            alignment: end;
+            spacing: 8px;
+            Button {
+                text: @tr("Close");
+                clicked => {
+                    root.close-window();
+                }
+            }
+            Button {
+                text: root.busy ? @tr("Working…") : @tr("Cut the part");
+                enabled: !root.busy;
+                clicked => {
+                    root.cut();
+                }
+            }
+        }
+    }
+}
+
 export component RefreshDialog inherits ThemedWindow {
     // set for a moment so the window comes in front of the browser
     in property <bool> front;
@@ -2030,6 +2119,7 @@ export component SettingsDialog inherits ThemedWindow {
     // Torrents tab
     in-out property <int> seed-minutes;
     in-out property <int> torrent-upload;
+    in-out property <bool> torrent-default;
     in property <string> message;
 
     callback browse(string);
@@ -2987,6 +3077,10 @@ export component SettingsDialog inherits ThemedWindow {
                     }
                     Hint {
                         text: @tr("While a torrent downloads it also sends pieces to others (that is how torrents work). A limit keeps your internet free for other things.");
+                    }
+                    CheckBox {
+                        text: @tr("Open .torrent files and magnet links with KeRo Smarter Download");
+                        checked <=> root.torrent-default;
                     }
                 }
             }

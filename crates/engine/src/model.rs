@@ -49,6 +49,8 @@ pub enum DownloadKind {
     Dash,
     /// a .torrent file or a magnet link, shared with other computers (aria2)
     Torrent,
+    /// a file on an FTP server (ftp://) or FTP over TLS (ftps://)
+    Ftp,
 }
 
 /// Extra request data, usually handed over by the browser extension so that
@@ -126,6 +128,9 @@ pub struct NewDownload {
     pub start: bool,
     /// torrents: the files to get, 1-based ("1,3,4"); None = all
     pub torrent_select: Option<String>,
+    /// checksum the finished file must match ("sha256:…", "md5:…" or a bare
+    /// hex digest), typed by the user or sent by the server
+    pub expected_checksum: Option<String>,
 }
 
 /// Persisted state of one download.
@@ -206,6 +211,12 @@ pub struct DownloadRecord {
     /// torrents: the files to get, 1-based ("1,3,4"); None = all
     #[serde(default)]
     pub torrent_select: Option<String>,
+    /// checksum the finished file must match (see NewDownload)
+    #[serde(default)]
+    pub expected_checksum: Option<String>,
+    /// result of the checksum check at completion: None = not checked
+    #[serde(default)]
+    pub checksum_ok: Option<bool>,
     /// torrents: the files it writes, relative to `save_dir` (learnt while
     /// it runs; a magnet link only knows them then)
     #[serde(default)]

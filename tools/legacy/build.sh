@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# KeRo Smarter Download for Windows 7 / 8 / 8.1 — built on Linux with MinGW.
+#
+#   tools/legacy/build.sh <stage dir> <target>
+#
+# <target> is one of:
+#   i686-win7-windows-gnu    (32-bit, runs on every Windows 7/8/8.1)
+#   x86_64-win7-windows-gnu  (64-bit Windows 7/8/8.1)
+#
+# Why this way: the win7 GNU targets link against msvcrt.dll, the C runtime
+# that ships with Windows itself, so no Visual C++ redistributable and no
+# hand-patched import libraries are needed. The Rust standard library has no
+# ready build for these tier-3 targets, so it is compiled from the sources
+# of the very Rust in use (-Zbuild-std, enabled on the stable toolchain via
+# RUSTC_BOOTSTRAP=1). The app is built with the `legacy-win7` feature: TLS
+# comes from rustls inside the program, because the SChannel of Windows
+# 7/8/8.1 lacks the TLS 1.3 / ALPN that many sites now require.
+#
+# <stage dir> receives one file: KeRoDownload-Win7-x86.exe or
+# KeRoDownload-Win7-x64.exe (plus its SHA-256 in a .sha256 sidecar).
+# Installer packaging consumes the staged files on Windows as before.
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+STAGE=$(realpath -m "${1:?usage: build.sh <stage dir> <target>}")
+TARGET="${2:?usage: build.sh <stage dir> <target>}"
+
+case "$TARGET" in
+  i686-win7-windows-gnu)   ARCH=x86;  TRIPLE_PREFIX=i686-w64-mingw32 ;;
+  x86_64-win7-windows-gnu) ARCH=x64;  TRIPLE_PREFIX=x86_64-w64-mingw32 ;;
+  *) echo "unknown target: $TARGET (want i686-win7-windows-gnu or x86_64-win7-windows-gnu)" >&2; exit 1 ;;
+esac
+
+mkdir -p "$STAGE"
+
+echo "== tools"
+for tool in "${TRIPLE_PREFIX}-gcc" "${TRIPLE_PREFIX}-windres" llvm-objdump; do
+  command -v "$tool" >/dev/null || {
+    echo "missing tool: $tool — install MinGW-w64 and LLVM (e.g. apt-get install -y mingw-w64 llvm)" >&2
+    exit 1
+  }
+done
+command -v cargo >/dev/null || { echo "missing tool: cargo (Rust)" >&2; exit 1; }
+
+echo "== Rust standard library sources (for -Zbuild-std)"
+SYSROOT=$(rustc --print sysroot)
+if [ ! -f "$SYSROOT/lib/rustlib/src/rust/library/std/Cargo.toml" ]; then
+  if command -v rustup >/dev/null; then
+    rustup component add rust-src
+  else
+    echo "rust-src component is missing and rustup is not available to add it" >&2
+    exit 1
+  fi
+fi
+
+# windows-targets 0.48 names its MinGW import library only for the pc
+# targets; when the lockfile pins it, fetch that exact crate from
+# crates.io, verify it against the checksum recorded in Cargo.lock, and
+# put its library on the link path. (The link-args flag from
+# .cargo/config.toml is repeated here because CARGO_ENCODED_RUSTFLAGS
+# replaces the configured rustflags entirely.)
+GNU_CRATE=""
+case "$TARGET" in
+  i686*)   GNU_CRATE=windows_i686_gnu ;;
+  x86_64*) GNU_CRATE=windows_x86_64_gnu ;;
+esac
+SUM=$(awk -v n="$GNU_CRATE" '/^name = /{f=($3=="\""n"\"")} f&&/^version = "0.48.5"/{g=1} g&&/^checksum/{print $3; exit}' "$ROOT/Cargo.lock" | tr -d '"')
+if [ -n "${SUM:-}" ]; then
+  WORK="${WORK:-$ROOT/build-cache/legacy-winlibs}"
+  mkdir -p "$WORK"
+  CRATE_FILE="$WORK/$GNU_CRATE-0.48.5.crate"
+  if [ ! -f "$CRATE_FILE" ] || ! echo "$SUM  $CRATE_FILE" | sha256sum -c --status -; then
+    curl -sSfL --retry 3 -o "$CRATE_FILE.part" "https://static.crates.io/crates/$GNU_CRATE/$GNU_CRATE-0.48.5.crate"
+    echo "$SUM  $CRATE_FILE.part" | sha256sum -c --status - || { echo "SHA-256 of $GNU_CRATE is not the expected one" >&2; exit 1; }
+    mv "$CRATE_FILE.part" "$CRATE_FILE"
+  fi
+  LIBDIR="$WORK/$GNU_CRATE-0.48.5/lib"
+  if [ ! -d "$LIBDIR" ]; then
+    mkdir -p "$WORK/$GNU_CRATE-0.48.5"
+    tar -xzf "$CRATE_FILE" -C "$WORK/$GNU_CRATE-0.48.5" --strip-components=1
+  fi
+  SEP=$(printf '\037')
+  export CARGO_ENCODED_RUSTFLAGS="-C${SEP}link-args=-static-libgcc -static${SEP}-Lnative=$LIBDIR"
+  echo "   using $GNU_CRATE 0.48.5 import library from $LIBDIR"
+fi
+
+echo "== build KeRoDownload for $TARGET (legacy-win7, release)"
+cd "$ROOT"
+RUSTC_BOOTSTRAP=1 cargo build \
+  -Z build-std=std,panic_abort \
+  --config 'profile.release.panic="abort"' \
+  --target "$TARGET" \
+  --release \
+  --locked \
+  --features legacy-win7 \
+  -p swiftget
+
+OUT="KeRoDownload-Win7-$ARCH.exe"
+cp "target/$TARGET/release/KeRoDownload.exe" "$STAGE/$OUT"
+( cd "$STAGE" && sha256sum "$OUT" > "$OUT.sha256" )
+echo "== staged $STAGE/$OUT"
+llvm-objdump -f "$STAGE/$OUT" | sed -n '1,6p' || true

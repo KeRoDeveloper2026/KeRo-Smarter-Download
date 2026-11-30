@@ -1,8 +1,10 @@
 //! The download manager: owns every download, runs the queue, the scheduler,
 //! speed measurement and persistence. The UI only talks to this type.
 
+use crate::checksum;
 use crate::config::{parse_hhmm, AfterDone, QueueDef, Settings, MAIN_QUEUE};
 use crate::filename;
+use crate::ftp;
 use crate::hls::{self, HlsJob};
 use crate::http::{self, build_client_with, Progress, ProxyConfig, Shared};
 use crate::http_download::{self, Cancelled, HttpJob, SegTable};
@@ -255,6 +257,9 @@ impl Manager {
 
     /// Look at a URL without downloading it (for the "add" dialog).
     pub async fn probe(&self, url: &str, headers: &RequestHeaders) -> anyhow::Result<ProbeResult> {
+        if ftp::is_ftp(url) {
+            return ftp::probe(url, &headers.auth).await;
+        }
         let (ua, headers) = {
             let s = self.settings.read().unwrap();
             (s.user_agent.clone(), with_login(&s, url, headers))
@@ -338,6 +343,8 @@ impl Manager {
         let audio_url = req.audio_url.clone().filter(|u| !u.trim().is_empty());
         let kind = if is_torrent {
             DownloadKind::Torrent
+        } else if ftp::is_ftp(&req.url) {
+            DownloadKind::Ftp
         } else if audio_url.is_some() {
             DownloadKind::Dash
         } else {
@@ -431,6 +438,11 @@ impl Manager {
             work_stem: None,
             torrent_select: req.torrent_select.clone().filter(|s| !s.trim().is_empty()),
             torrent_files: Vec::new(),
+            expected_checksum: req
+                .expected_checksum
+                .clone()
+                .filter(|s| !s.trim().is_empty()),
+            checksum_ok: None,
         };
         let mut rec = rec;
         if early {
@@ -1112,7 +1124,8 @@ impl Manager {
             return None;
         }
         match e.rec.kind {
-            DownloadKind::Http => {
+            // an FTP file is written in parts into one file, exactly like HTTP
+            DownloadKind::Http | DownloadKind::Ftp => {
                 let segs = e.segs.lock().unwrap().clone();
                 let ready = if segs.is_empty() {
                     e.progress.bytes.load(Ordering::Relaxed)
@@ -1541,6 +1554,11 @@ impl Manager {
         if rec.kind == DownloadKind::Torrent {
             return self.run_torrent(id, rec, progress, cancel, &settings).await;
         }
+        if rec.kind == DownloadKind::Ftp {
+            return self
+                .run_ftp(id, rec, segs, progress, limiter, cancel, &settings)
+                .await;
+        }
         self.refresh_source(id, &mut rec, &cancel).await?;
 
         // Fresh look at the server every time: links behind redirects often
@@ -1671,6 +1689,7 @@ impl Manager {
             }
             DownloadKind::Dash => unreachable!("handled by run_dash"),
             DownloadKind::Torrent => unreachable!("handled by run_torrent"),
+            DownloadKind::Ftp => unreachable!("handled by run_ftp"),
         }
         if let Some(mp3_kbps) = rec.source_key.as_deref().and_then(ytdlp::mp3_kbps) {
             // "Audio · MP3": the sound is here, now make the MP3 file
@@ -1708,6 +1727,103 @@ impl Manager {
                 let _ = std::fs::remove_file(&tmp);
             }
         }
+        self.verify_checksum(id, &rec, &part).await?;
+        self.finish_file(id, &rec)
+    }
+
+    /// When a checksum was given for this download, the finished bytes must
+    /// match it. A mismatch fails the download instead of blessing a file
+    /// that is not the one the user (or the server) meant.
+    async fn verify_checksum(
+        &self,
+        id: DownloadId,
+        rec: &DownloadRecord,
+        path: &Path,
+    ) -> anyhow::Result<()> {
+        let Some(text) = rec
+            .expected_checksum
+            .as_deref()
+            .filter(|s| !s.trim().is_empty())
+        else {
+            return Ok(());
+        };
+        let Some(expected) = checksum::Expected::parse(text) else {
+            // not a checksum we understand: nothing to check against
+            return Ok(());
+        };
+        let path = path.to_path_buf();
+        let ok = tokio::task::spawn_blocking(move || checksum::verify(&path, &expected))
+            .await
+            .map_err(|e| anyhow!("checksum task failed: {e}"))??;
+        self.update(id, move |x| x.checksum_ok = Some(ok));
+        if ok {
+            Ok(())
+        } else {
+            Err(anyhow!(
+                "the downloaded file does not match the expected checksum ({text})"
+            ))
+        }
+    }
+
+    /// A file on an FTP server: the ftp module gets it, in parts when the
+    /// server lets a transfer start in the middle (REST).
+    async fn run_ftp(
+        self: &Arc<Self>,
+        id: DownloadId,
+        mut rec: DownloadRecord,
+        segs: SegTable,
+        progress: Arc<Progress>,
+        limiter: Arc<SpeedLimiter>,
+        cancel: CancellationToken,
+        settings: &Settings,
+    ) -> anyhow::Result<()> {
+        let _ = std::fs::create_dir_all(&rec.save_dir);
+        // a fresh look at the server: size, date and REST support may differ
+        // from what the probe at add time saw
+        let p = tokio::select! {
+            r = ftp::probe(&rec.url, &rec.headers.auth) => r?,
+            _ = cancel.cancelled() => return Err(Cancelled.into()),
+        };
+        if p.total_size != rec.total_size {
+            segs.lock().unwrap().clear();
+        }
+        rec.total_size = p.total_size;
+        rec.resumable = p.resumable;
+        rec.server_time = p.last_modified.or(rec.server_time);
+        rec.connections = settings.connections_for(&rec.url, rec.connections);
+        {
+            let r = rec.clone();
+            self.update(id, move |x| {
+                x.total_size = r.total_size;
+                x.resumable = r.resumable;
+                x.server_time = r.server_time;
+                if x.status == Status::Connecting {
+                    x.status = Status::Downloading;
+                }
+            });
+        }
+        if let Some(total) = rec.total_size {
+            let have = segments::downloaded(&segs.lock().unwrap());
+            system::check_room(&rec.work_dir(), total.saturating_sub(have), Some(total))
+                .map_err(|m| anyhow!(m))?;
+            if rec.work_dir() != rec.save_dir {
+                system::check_room(&rec.save_dir, total, Some(total)).map_err(|m| anyhow!(m))?;
+            }
+        }
+        let part = rec.part_path();
+        let job = ftp::FtpJob {
+            url: rec.url.clone(),
+            auth: rec.headers.auth.clone(),
+            dest: part.clone(),
+            total: rec.total_size,
+            connections: rec.connections,
+            segments: segs,
+            limiter,
+            progress,
+            cancel: cancel.clone(),
+        };
+        ftp::run(job).await?;
+        self.verify_checksum(id, &rec, &part).await?;
         self.finish_file(id, &rec)
     }
 
