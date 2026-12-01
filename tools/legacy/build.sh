@@ -120,11 +120,29 @@ SHIM_OBJ="$ROOT/build-cache/win7-compat-$ARCH.o"
 "${TRIPLE_PREFIX}-gcc" -O2 -c "$ROOT/tools/legacy/win7-compat.c" -o "$SHIM_OBJ"
 echo "   built the Windows 7 compatibility shims: $SHIM_OBJ"
 
+# MinGW's own libuser32.a also carries a SystemParametersInfoForDpi stub,
+# and the linker reaches it before the shim object; stage a copy without
+# that stub and put it first in the library search order (below).
+SHIMLIBS="$ROOT/build-cache/shimlibs-$ARCH"
+mkdir -p "$SHIMLIBS"
+USER32LIB=$("${TRIPLE_PREFIX}-gcc" -print-file-name=libuser32.a)
+if [ -f "$USER32LIB" ]; then
+  cp "$USER32LIB" "$SHIMLIBS/libuser32.a"
+  for _try in 1 2 3; do
+    nm "$SHIMLIBS/libuser32.a" 2>/dev/null | grep -q "SystemParametersInfoForDpi" || break
+    MEMBER=$(nm "$SHIMLIBS/libuser32.a" | awk '/^[^ \t].*:$/ {m=$0} /SystemParametersInfoForDpi/ {print m; exit}' | tr -d ':')
+    "${TRIPLE_PREFIX}-ar" d "$SHIMLIBS/libuser32.a" "$MEMBER"
+    "${TRIPLE_PREFIX}-ranlib" "$SHIMLIBS/libuser32.a"
+    echo "   removed the SystemParametersInfoForDpi stub from the staged libuser32.a ($MEMBER)"
+  done
+fi
+
 SEP=$(printf '\037')
 ENCODED="-C${SEP}link-args=-static-libgcc -static $SHIM_OBJ${SEP}--cfg${SEP}windows_slim_errors"
 if [ -n "${LIBDIR:-}" ]; then
   ENCODED="$ENCODED${SEP}-Lnative=$LIBDIR"
 fi
+ENCODED="$ENCODED${SEP}-Lnative=$SHIMLIBS"
 export CARGO_ENCODED_RUSTFLAGS="$ENCODED"
 
 # winresource does not know the *-win7-windows-gnu triples and would fall
