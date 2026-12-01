@@ -111,6 +111,12 @@ if [ -n "${LIBDIR:-}" ]; then
 fi
 export CARGO_ENCODED_RUSTFLAGS="$ENCODED"
 
+# winresource does not know the *-win7-windows-gnu triples and would fall
+# back to an unprefixed windres that does not exist; name the tools.
+export CROSS_COMPILE="${TRIPLE_PREFIX}-"
+export WINDRES="${TRIPLE_PREFIX}-windres"
+export AR="${TRIPLE_PREFIX}-ar"
+
 echo "== build KeRoDownload for $TARGET (legacy-win7, release)"
 cd "$ROOT"
 RUSTC_BOOTSTRAP=1 cargo build \
