@@ -63,6 +63,7 @@ POST_WIN7 = {
     'DCompositionCreateDevice', 'DCompositionCreateDevice2',
     'UiaDisconnectProvider', 'UiaRaiseNotificationEvent', 'CoIncrementMTAUsage',
     'RoInitialize', 'RoGetActivationFactory', 'RoGetAgileReference', 'RoOriginateErrorW',
+    'SystemParametersInfoForDpi',
 }
 
 if __name__ == '__main__':

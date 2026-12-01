@@ -80,6 +80,17 @@ if [ -n "${SUM:-}" ]; then
     tar -xzf "$CRATE_FILE" -C "$WORK/$GNU_CRATE-0.48.5" --strip-components=1
   fi
   echo "   using $GNU_CRATE 0.48.5 import library from $LIBDIR"
+
+  # SystemParametersInfoForDpi is Windows 10+; remove its import stub from
+  # this local copy of the import library. tools/legacy/win7-compat.c
+  # provides the symbol instead, on top of SystemParametersInfoW.
+  WINLIB=$(echo "$LIBDIR"/libwindows.*.a)
+  if nm "$WINLIB" 2>/dev/null | grep -q "SystemParametersInfoForDpi"; then
+    MEMBER=$(nm "$WINLIB" | awk '/^[^ \t].*:$/ {m=$0} /SystemParametersInfoForDpi/ {print m; exit}' | tr -d ':')
+    "${TRIPLE_PREFIX}-ar" d "$WINLIB" "$MEMBER"
+    "${TRIPLE_PREFIX}-ranlib" "$WINLIB"
+    echo "   removed the SystemParametersInfoForDpi import stub ($MEMBER); win7-compat.c provides it"
+  fi
 fi
 
 # Windows 7 compatibility preparation — the same recipe the MSVC platform
@@ -104,8 +115,13 @@ for pkg in windows-core-0.62.2 windows-0.62.2; do
 done
 python3 "$ROOT/tools/prepare-win7.py" --cargo-root "$CARGO_HOME"
 
+mkdir -p "$ROOT/build-cache"
+SHIM_OBJ="$ROOT/build-cache/win7-compat-$ARCH.o"
+"${TRIPLE_PREFIX}-gcc" -O2 -c "$ROOT/tools/legacy/win7-compat.c" -o "$SHIM_OBJ"
+echo "   built the Windows 7 compatibility shims: $SHIM_OBJ"
+
 SEP=$(printf '\037')
-ENCODED="-C${SEP}link-args=-static-libgcc -static${SEP}--cfg${SEP}windows_slim_errors"
+ENCODED="-C${SEP}link-args=-static-libgcc -static $SHIM_OBJ${SEP}--cfg${SEP}windows_slim_errors"
 if [ -n "${LIBDIR:-}" ]; then
   ENCODED="$ENCODED${SEP}-Lnative=$LIBDIR"
 fi
