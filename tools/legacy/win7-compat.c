@@ -10,14 +10,35 @@
  *
  * The __imp_ pointer is defined alongside the function because the
  * windows crate's generated bindings call through it.
+ *
+ * SystemParametersInfoW itself is resolved with GetProcAddress: this
+ * object is linked after the import libraries, so a static reference to
+ * its import pointer would not resolve.
  */
 #include <windows.h>
+
+typedef BOOL (WINAPI *SpiWFn)(UINT, UINT, PVOID, UINT);
+
+static SpiWFn real_spi_w(void) {
+    static SpiWFn fn = NULL;
+    if (!fn) {
+        HMODULE user32 = GetModuleHandleW(L"user32.dll");
+        if (user32)
+            fn = (SpiWFn)(void *)GetProcAddress(user32,
+                                                "SystemParametersInfoW");
+    }
+    return fn;
+}
 
 BOOL WINAPI SystemParametersInfoForDpi(UINT uiAction, UINT uiParam,
                                        PVOID pvParam, UINT fWinIni,
                                        UINT dpi) {
+    SpiWFn fn;
     (void)dpi;
-    return SystemParametersInfoW(uiAction, uiParam, pvParam, fWinIni);
+    fn = real_spi_w();
+    if (!fn)
+        return FALSE;
+    return fn(uiAction, uiParam, pvParam, fWinIni);
 }
 
 typedef BOOL (WINAPI *SpiForDpiFn)(UINT, UINT, PVOID, UINT, UINT);
