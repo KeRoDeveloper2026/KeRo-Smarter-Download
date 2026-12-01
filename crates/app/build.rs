@@ -14,8 +14,11 @@ fn main() {
     // Icon, full version information and a standard manifest for
     // KeRoDownload.exe. Antivirus programs trust a program more when it says
     // clearly who made it, what it is and that it runs without admin rights.
-    #[cfg(windows)]
-    {
+    // Build scripts run on the build machine, so this tests the TARGET via
+    // CARGO_CFG_TARGET_OS: cfg!(windows) would describe the host and
+    // cross-built binaries (the Linux-built Windows 7 packages) would
+    // silently get no icon, version info or manifest.
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
         let version = env!("CARGO_PKG_VERSION");
         let mut res = winresource::WindowsResource::new();
         res.set_icon("icon.ico");

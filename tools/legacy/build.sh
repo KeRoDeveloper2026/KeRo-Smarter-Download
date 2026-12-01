@@ -79,10 +79,37 @@ if [ -n "${SUM:-}" ]; then
     mkdir -p "$WORK/$GNU_CRATE-0.48.5"
     tar -xzf "$CRATE_FILE" -C "$WORK/$GNU_CRATE-0.48.5" --strip-components=1
   fi
-  SEP=$(printf '\037')
-  export CARGO_ENCODED_RUSTFLAGS="-C${SEP}link-args=-static-libgcc -static${SEP}-Lnative=$LIBDIR"
   echo "   using $GNU_CRATE 0.48.5 import library from $LIBDIR"
 fi
+
+# Windows 7 compatibility preparation — the same recipe the MSVC platform
+# builds use: retarget the three classic COM functions the windows crates
+# bind to combase.dll (Windows 8+) onto ole32.dll, which has provided them
+# since Windows 2000, and compile the windows crates with the documented
+# windows_slim_errors cfg so no WinRT error APIs (api-ms-win-core-winrt-*)
+# are imported. A dedicated CARGO_HOME keeps the patched registry sources
+# away from normal builds.
+echo "== Windows 7 compatibility preparation"
+export CARGO_HOME="$ROOT/build-cache/legacy-cargo"
+mkdir -p "$CARGO_HOME"
+( cd "$ROOT" && cargo fetch --locked --target "$TARGET" )
+for pkg in windows-core-0.62.2 windows-0.62.2; do
+  if ! ls -d "$CARGO_HOME"/registry/src/*/"$pkg" >/dev/null 2>&1; then
+    crate=$(echo "$CARGO_HOME"/registry/cache/*/"$pkg.crate")
+    src=$(echo "$CARGO_HOME"/registry/src/*)
+    mkdir -p "$src/$pkg"
+    tar -xzf "$crate" -C "$src/$pkg" --strip-components=1
+    echo "   extracted $pkg sources for patching"
+  fi
+done
+python3 "$ROOT/tools/prepare-win7.py" --cargo-root "$CARGO_HOME"
+
+SEP=$(printf '\037')
+ENCODED="-C${SEP}link-args=-static-libgcc -static${SEP}--cfg${SEP}windows_slim_errors"
+if [ -n "${LIBDIR:-}" ]; then
+  ENCODED="$ENCODED${SEP}-Lnative=$LIBDIR"
+fi
+export CARGO_ENCODED_RUSTFLAGS="$ENCODED"
 
 echo "== build KeRoDownload for $TARGET (legacy-win7, release)"
 cd "$ROOT"
@@ -100,3 +127,19 @@ cp "target/$TARGET/release/KeRoDownload.exe" "$STAGE/$OUT"
 ( cd "$STAGE" && sha256sum "$OUT" > "$OUT.sha256" )
 echo "== staged $STAGE/$OUT"
 llvm-objdump -f "$STAGE/$OUT" | sed -n '1,6p' || true
+
+echo "== Windows 7 gates (post-Windows-7 imports, embedded resources)"
+python3 "$ROOT/tools/check-win7-imports.py" "$STAGE/$OUT" > "$STAGE/$OUT.imports.json"
+python3 - "$STAGE/$OUT" <<'PYEOF'
+import struct, sys
+data = open(sys.argv[1], 'rb').read()
+pe = struct.unpack_from('<I', data, 60)[0]
+opt = pe + 24
+is64 = struct.unpack_from('<H', data, opt)[0] == 0x20b
+dirs = opt + (112 if is64 else 96)
+rva, size = struct.unpack_from('<II', data, dirs + 16)  # resource directory (index 2)
+if not rva or size < 1000:
+    raise SystemExit('resource directory missing or too small: no icon/version/manifest embedded')
+print(f'resource directory present: {size} bytes (icon, version info, manifest)')
+PYEOF
+echo "== all Windows 7 gates passed for $OUT"
