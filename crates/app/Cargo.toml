@@ -29,8 +29,9 @@ sys-locale = "0.3"
 
 [build-dependencies]
 slint-build = "~1.18"
-
-[target.'cfg(windows)'.build-dependencies]
+# Unconditional (not cfg(windows)): build-dependency cfgs match the HOST,
+# and build.rs must at least compile when cross-building from Linux; it
+# decides at runtime, from the target, whether to embed the resources.
 winresource = "0.1"
 
 [[bin]]
