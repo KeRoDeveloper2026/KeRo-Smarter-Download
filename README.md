@@ -54,18 +54,18 @@
 | نظام التشغيل | نوع النسخة | التحميل المباشر | الحالة |
 |---|---|---|---|
 | **Windows 10 / Windows 11** | 64-bit · x64 | [![تحميل Windows 10 / Windows 11 64-bit · x64](https://img.shields.io/badge/Download-Win10%2F11%20x64-0078D4?style=for-the-badge)](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Setup.exe) | النسخة الأساسية |
-| **Windows 7 SP1** | 64-bit · x64 | [![تحميل Windows 7 SP1 64-bit · x64](https://img.shields.io/badge/Download-Win7%20x64%20Experimental-B7791F?style=for-the-badge)](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x64.exe) | تجريبي |
-| **Windows 7 SP1** | 32-bit · x86 | [![تحميل Windows 7 SP1 32-bit · x86](https://img.shields.io/badge/Download-Win7%20x86%20Experimental-B7791F?style=for-the-badge)](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x86.exe) | تجريبي |
+| **Windows 7 / 8 / 8.1** | 64-bit · x64 | [![تحميل Windows 7 / 8 / 8.1 64-bit · x64](https://img.shields.io/badge/Download-Win7%20x64%20Experimental-B7791F?style=for-the-badge)](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x64.exe) | تجريبي |
+| **Windows 7 / 8 / 8.1** | 32-bit · x86 | [![تحميل Windows 7 / 8 / 8.1 32-bit · x86](https://img.shields.io/badge/Download-Win7%20x86%20Experimental-B7791F?style=for-the-badge)](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x86.exe) | تجريبي |
 
 **كيف تختار نسختك؟**
 
 - **Windows 10 بنواة 32-bit:** اختر Win10/11 x86.
 - **Windows 10 أو Windows 11 بنواة 64-bit:** اختر Win10/11 x64. نسخة x86 متاحة أيضًا كتطبيق 32-bit.
-- **Windows 7 SP1:** اختر Win7 x64 أو Win7 x86 وفق نوع نظامك.
+- **Windows 7 / 8 / 8.1:** اختر Win7 x64 أو Win7 x86 وفق نوع نظامك.
 
 لمعرفة نوع النظام، افتح **لوحة التحكم → النظام → نوع النظام (System type)**. تسميتا x86 و32-bit تعنيان النسخة نفسها.
 
-> **نسختا Windows 7 تجريبيتان:** نجحت اختبارات المحرك وفحوص ملفات البرنامج والأدوات على Windows Server 2022. لم يُختبر التثبيت والتشغيل أو تكامل المتصفح على جهاز Windows 7 فعلي بعد. [تفاصيل التوافق والفحوص](docs/WINDOWS-BUILDS.md).
+> **نسخ Windows 7 / 8 / 8.1 تجريبية:** نجحت اختبارات المحرك وفحوص ملفات البرنامج والأدوات على Windows Server 2022. لم يُختبر التثبيت والتشغيل أو تكامل المتصفح على جهاز Windows 7 أو 8 أو 8.1 فعلي بعد. [تفاصيل التوافق والفحوص](docs/WINDOWS-BUILDS.md).
 
 ### تحميل إضافات المتصفح
 
@@ -106,7 +106,7 @@
 
 تدعم الواجهة **العربية والإنجليزية والفرنسية والإسبانية والألمانية والبرتغالية والتركية والروسية**، مع اتجاه من اليمين إلى اليسار للعربية.
 
-> **حالة النسخة:** الإصدار **1.1.5** منشور بالمثبت الموحد KeRoDownload-Setup.exe وبنسختي Windows 7 التجريبيتين (x64 وx86) وحزم الإضافات المستقلة v1.1.5. نجحت فحوصات الجودة كلها، و150 اختبارًا للمشروع، و12 تشغيل اختبار للإضافات. نسخ Windows 7 ما زالت تجريبية حتى تُختبَر على جهاز Windows 7 حقيقي.
+> **حالة النسخة:** الإصدار **1.1.5** منشور بالمثبت الموحد KeRoDownload-Setup.exe وبنسختي Windows 7 / 8 / 8.1 التجريبيتين (x64 وx86) وحزم الإضافات المستقلة v1.1.5. نجحت فحوصات الجودة كلها، و150 اختبارًا للمشروع، و12 تشغيل اختبار للإضافات. نسخ Windows 7 / 8 / 8.1 ما زالت تجريبية حتى تُختبر على جهاز حقيقي.
 
 ## المميزات
 
@@ -131,7 +131,7 @@
 
 للحصول على إصدار تبنيه بنفسك، اتبع [البناء من المصدر](#البناء-من-المصدر). ملف المصدر الذي يوفّره GitHub عبر **Code → Download ZIP** يحتاج إلى تجميع، بعكس ملف المثبّت المرفق.
 
-**متطلبات التشغيل:** Windows 10 بنواة 32-bit أو 64-bit، أو Windows 11 بنواة 64-bit مع دعم تطبيقات x86، واتصال بالإنترنت. تتوفر نسختان تجريبيتان مستقلتان لـWindows 7 SP1 بنواتي x86 وx64 في الجدول أعلاه. اجتازتا فحوص البناء على Windows Server 2022، ولم يُختبر تشغيلهما بعد على جهاز Windows 7 فعلي؛ راجع [حالة بناء Windows](docs/WINDOWS-BUILDS.md). التثبيت مخصص للمستخدم الحالي؛ أما تثبيت أدوات التطوير أثناء البناء فقد يطلب صلاحيات المسؤول.
+**متطلبات التشغيل:** Windows 10 بنواة 32-bit أو 64-bit، أو Windows 11 بنواة 64-bit مع دعم تطبيقات x86، واتصال بالإنترنت. تتوفر نسختان تجريبيتان مستقلتان لـWindows 7 SP1 و8 و8.1 بنواتي x86 وx64 في الجدول أعلاه. اجتازتا فحوص البناء على Windows Server 2022، ولم يُختبر تشغيلهما بعد على جهاز فعلي؛ راجع [حالة بناء Windows](docs/WINDOWS-BUILDS.md). التثبيت مخصص للمستخدم الحالي؛ أما تثبيت أدوات التطوير أثناء البناء فقد يطلب صلاحيات المسؤول.
 
 ### متابعة التنزيل باللوجو العائم
 

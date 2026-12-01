@@ -2,14 +2,14 @@
 
 The current v1.1.5 release ships three Windows executables: the unified
 `KeRoDownload-Setup.exe` installer for Windows 10/11 and two experimental
-Windows 7 builds. The **Legacy Windows 7 builds** workflow supplements the
+Windows 7 / 8 / 8.1 builds. The **Legacy Windows 7 builds** workflow supplements the
 existing release; it never replaces its installer or `version.json`.
 
 | Package | Rust target | Status |
 | --- | --- | --- |
 | `KeRoDownload-Setup.exe` | `x86_64-pc-windows-msvc` | Windows 10/11 x64 |
-| `KeRoDownload-Win7-x64.exe` | `x86_64-win7-windows-gnu` | Experimental, requires testing on Windows 7 SP1 |
-| `KeRoDownload-Win7-x86.exe` | `i686-win7-windows-gnu` | Experimental, requires testing on Windows 7 SP1 |
+| `KeRoDownload-Win7-x64.exe` | `x86_64-win7-windows-gnu` | Experimental, requires testing on Windows 7 SP1 / 8 / 8.1 |
+| `KeRoDownload-Win7-x86.exe` | `i686-win7-windows-gnu` | Experimental, requires testing on Windows 7 SP1 / 8 / 8.1 |
 
 Windows 7 builds use the MinGW `*-win7-windows-gnu` targets on the stable
 toolchain; the legacy build script verifies the target standard-library

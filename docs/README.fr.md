@@ -24,12 +24,12 @@ Gestionnaire de téléchargements pour Windows, développé avec **Rust** et **S
 | Système | Architecture | Téléchargement | État |
 |---|---|---|---|
 | Windows 10 / Windows 11 | 64-bit · x64 | [Télécharger EXE](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Setup.exe) | Disponible |
-| Windows 7 SP1 | 64-bit · x64 | [Télécharger EXE](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x64.exe) | Expérimental |
-| Windows 7 SP1 | 32-bit · x86 | [Télécharger EXE](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x86.exe) | Expérimental |
+| Windows 7 / 8 / 8.1 | 64-bit · x64 | [Télécharger EXE](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x64.exe) | Expérimental |
+| Windows 7 / 8 / 8.1 | 32-bit · x86 | [Télécharger EXE](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x86.exe) | Expérimental |
 
-Sous Windows 10 32 bits, choisissez x86. Sous Windows 10 ou Windows 11 64 bits, privilégiez x64 ; l’application x86 est également disponible. Sous Windows 7 SP1, choisissez l’architecture correspondante. Pour vérifier : **Panneau de configuration → Système → Type du système**.
+Sous Windows 10 32 bits, choisissez x86. Sous Windows 10 ou Windows 11 64 bits, privilégiez x64 ; l’application x86 est également disponible. Sous Windows 7 / 8 / 8.1, choisissez l’architecture correspondante. Pour vérifier : **Panneau de configuration → Système → Type du système**.
 
-> **Windows 7 : versions expérimentales.** La compilation, les tests du moteur, les vérifications des outils et des dépendances ont réussi sur Windows Server 2022. L’installation, l’interface et l’intégration aux navigateurs n’ont pas encore été testées sur un véritable appareil Windows 7. [Détails de compatibilité (anglais)](WINDOWS-BUILDS.md).
+> **Windows 7 / 8 / 8.1 : versions expérimentales.** La compilation, les tests du moteur, les vérifications des outils et des dépendances ont réussi sur Windows Server 2022. L’installation, l’interface et l’intégration aux navigateurs n’ont pas encore été testées sur un véritable appareil Windows 7. [Détails de compatibilité (anglais)](WINDOWS-BUILDS.md).
 
 ## Mise à jour de l’extension — v1.1.5
 

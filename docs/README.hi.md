@@ -24,12 +24,12 @@
 | सिस्टम | आर्किटेक्चर | डाउनलोड | स्थिति |
 |---|---|---|---|
 | Windows 10 / Windows 11 | 64-bit · x64 | [EXE डाउनलोड करें](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Setup.exe) | उपलब्ध |
-| Windows 7 SP1 | 64-bit · x64 | [EXE डाउनलोड करें](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x64.exe) | प्रयोगात्मक |
-| Windows 7 SP1 | 32-bit · x86 | [EXE डाउनलोड करें](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x86.exe) | प्रयोगात्मक |
+| Windows 7 / 8 / 8.1 | 64-bit · x64 | [EXE डाउनलोड करें](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x64.exe) | प्रयोगात्मक |
+| Windows 7 / 8 / 8.1 | 32-bit · x86 | [EXE डाउनलोड करें](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x86.exe) | प्रयोगात्मक |
 
-32-बिट Windows 10 के लिए x86 चुनें। 64-बिट Windows 10 या Windows 11 के लिए x64 की सलाह दी जाती है; x86 ऐप भी उपलब्ध है। Windows 7 SP1 के लिए अपने सिस्टम के अनुसार प्रयोगात्मक संस्करण चुनें। जाँचने के लिए **Control Panel → System → System type** खोलें।
+32-बिट Windows 10 के लिए x86 चुनें। 64-बिट Windows 10 या Windows 11 के लिए x64 की सलाह दी जाती है; x86 ऐप भी उपलब्ध है। Windows 7 / 8 / 8.1 के लिए अपने सिस्टम के अनुसार प्रयोगात्मक संस्करण चुनें। जाँचने के लिए **Control Panel → System → System type** खोलें।
 
-> **Windows 7 के संस्करण प्रयोगात्मक हैं।** Windows Server 2022 पर बिल्ड, डाउनलोड इंजन के परीक्षण, सहायक टूल और निर्भरता की जाँच सफल रही। वास्तविक Windows 7 डिवाइस पर इंस्टॉलेशन, इंटरफ़ेस और ब्राउज़र इंटीग्रेशन का परीक्षण अभी नहीं हुआ है। [अनुकूलता की जानकारी (अंग्रेज़ी)](WINDOWS-BUILDS.md).
+> **Windows 7 / 8 / 8.1 के संस्करण प्रयोगात्मक हैं।** Windows Server 2022 पर बिल्ड, डाउनलोड इंजन के परीक्षण, सहायक टूल और निर्भरता की जाँच सफल रही। वास्तविक Windows 7 डिवाइस पर इंस्टॉलेशन, इंटरफ़ेस और ब्राउज़र इंटीग्रेशन का परीक्षण अभी नहीं हुआ है। [अनुकूलता की जानकारी (अंग्रेज़ी)](WINDOWS-BUILDS.md).
 
 ## एक्सटेंशन अपडेट — v1.1.5
 

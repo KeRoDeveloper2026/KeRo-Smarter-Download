@@ -24,12 +24,12 @@
 | Система | Архитектура | Скачать | Статус |
 |---|---|---|---|
 | Windows 10 / Windows 11 | 64-bit · x64 | [Скачать EXE](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Setup.exe) | Доступно |
-| Windows 7 SP1 | 64-bit · x64 | [Скачать EXE](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x64.exe) | Экспериментальная |
-| Windows 7 SP1 | 32-bit · x86 | [Скачать EXE](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x86.exe) | Экспериментальная |
+| Windows 7 / 8 / 8.1 | 64-bit · x64 | [Скачать EXE](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x64.exe) | Экспериментальная |
+| Windows 7 / 8 / 8.1 | 32-bit · x86 | [Скачать EXE](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x86.exe) | Экспериментальная |
 
-Для 32-разрядной Windows 10 выберите x86. Для 64-разрядной Windows 10 или Windows 11 рекомендуется x64; приложение x86 также доступно. Для Windows 7 SP1 выберите соответствующую архитектуру. Проверить её можно в разделе **Панель управления → Система → Тип системы**.
+Для 32-разрядной Windows 10 выберите x86. Для 64-разрядной Windows 10 или Windows 11 рекомендуется x64; приложение x86 также доступно. Для Windows 7 / 8 / 8.1 выберите соответствующую архитектуру. Проверить её можно в разделе **Панель управления → Система → Тип системы**.
 
-> **Версии для Windows 7 — экспериментальные.** Сборка, тесты движка, проверки вспомогательных программ и зависимостей успешно выполнены на Windows Server 2022. Установка, интерфейс и интеграция с браузерами ещё не проверены на реальном устройстве с Windows 7. [Подробности совместимости (на английском)](WINDOWS-BUILDS.md).
+> **Версии для Windows 7 / 8 / 8.1 — экспериментальные.** Сборка, тесты движка, проверки вспомогательных программ и зависимостей успешно выполнены на Windows Server 2022. Установка, интерфейс и интеграция с браузерами ещё не проверены на реальном устройстве с Windows 7. [Подробности совместимости (на английском)](WINDOWS-BUILDS.md).
 
 ## Обновление расширения — v1.1.5
 

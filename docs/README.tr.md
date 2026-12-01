@@ -24,12 +24,12 @@
 | Sistem | Mimari | İndir | Durum |
 |---|---|---|---|
 | Windows 10 / Windows 11 | 64-bit · x64 | [EXE indir](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Setup.exe) | Kullanılabilir |
-| Windows 7 SP1 | 64-bit · x64 | [EXE indir](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x64.exe) | Deneysel |
-| Windows 7 SP1 | 32-bit · x86 | [EXE indir](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x86.exe) | Deneysel |
+| Windows 7 / 8 / 8.1 | 64-bit · x64 | [EXE indir](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x64.exe) | Deneysel |
+| Windows 7 / 8 / 8.1 | 32-bit · x86 | [EXE indir](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x86.exe) | Deneysel |
 
-32 bit Windows 10 için x86 seçin. 64 bit Windows 10 veya Windows 11 için x64 önerilir; x86 uygulaması da kullanılabilir. Windows 7 SP1 için sisteminize uygun mimariyi seçin. Kontrol etmek için **Denetim Masası → Sistem → Sistem türü** yolunu izleyin.
+32 bit Windows 10 için x86 seçin. 64 bit Windows 10 veya Windows 11 için x64 önerilir; x86 uygulaması da kullanılabilir. Windows 7 / 8 / 8.1 için sisteminize uygun mimariyi seçin. Kontrol etmek için **Denetim Masası → Sistem → Sistem türü** yolunu izleyin.
 
-> **Windows 7 sürümleri deneyseldir.** Derleme, indirme motoru testleri, yardımcı araç ve bağımlılık kontrolleri Windows Server 2022 üzerinde başarılı oldu. Kurulum, arayüz ve tarayıcı entegrasyonu henüz gerçek bir Windows 7 cihazında test edilmedi. [Uyumluluk ayrıntıları (İngilizce)](WINDOWS-BUILDS.md).
+> **Windows 7 / 8 / 8.1 sürümleri deneyseldir.** Derleme, indirme motoru testleri, yardımcı araç ve bağımlılık kontrolleri Windows Server 2022 üzerinde başarılı oldu. Kurulum, arayüz ve tarayıcı entegrasyonu henüz gerçek bir Windows 7 cihazında test edilmedi. [Uyumluluk ayrıntıları (İngilizce)](WINDOWS-BUILDS.md).
 
 ## Uzantı güncellemesi — v1.1.5
 

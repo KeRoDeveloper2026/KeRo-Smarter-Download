@@ -24,12 +24,12 @@ Downloadmanager für Windows, entwickelt mit **Rust** und **Slint**, mit Browser
 | System | Architektur | Download | Status |
 |---|---|---|---|
 | Windows 10 / Windows 11 | 64-bit · x64 | [EXE herunterladen](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Setup.exe) | Verfügbar |
-| Windows 7 SP1 | 64-bit · x64 | [EXE herunterladen](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x64.exe) | Experimentell |
-| Windows 7 SP1 | 32-bit · x86 | [EXE herunterladen](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x86.exe) | Experimentell |
+| Windows 7 / 8 / 8.1 | 64-bit · x64 | [EXE herunterladen](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x64.exe) | Experimentell |
+| Windows 7 / 8 / 8.1 | 32-bit · x86 | [EXE herunterladen](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x86.exe) | Experimentell |
 
-Für Windows 10 mit 32 Bit wählen Sie x86. Für Windows 10 oder Windows 11 mit 64 Bit wird x64 empfohlen; die x86-Anwendung ist ebenfalls verfügbar. Unter Windows 7 SP1 wählen Sie die passende Architektur. Prüfen Sie dies unter **Systemsteuerung → System → Systemtyp**.
+Für Windows 10 mit 32 Bit wählen Sie x86. Für Windows 10 oder Windows 11 mit 64 Bit wird x64 empfohlen; die x86-Anwendung ist ebenfalls verfügbar. Unter Windows 7 / 8 / 8.1 wählen Sie die passende Architektur. Prüfen Sie dies unter **Systemsteuerung → System → Systemtyp**.
 
-> **Windows 7: experimentelle Versionen.** Kompilierung, Tests der Download-Engine sowie Prüfungen der Hilfsprogramme und Abhängigkeiten waren unter Windows Server 2022 erfolgreich. Installation, Oberfläche und Browser-Integration wurden noch nicht auf einem tatsächlichen Windows-7-Gerät getestet. [Kompatibilitätsdetails (Englisch)](WINDOWS-BUILDS.md).
+> **Windows 7 / 8 / 8.1: experimentelle Versionen.** Kompilierung, Tests der Download-Engine sowie Prüfungen der Hilfsprogramme und Abhängigkeiten waren unter Windows Server 2022 erfolgreich. Installation, Oberfläche und Browser-Integration wurden noch nicht auf einem tatsächlichen Windows-7-Gerät getestet. [Kompatibilitätsdetails (Englisch)](WINDOWS-BUILDS.md).
 
 ## Erweiterungsupdate — v1.1.5
 

@@ -24,12 +24,12 @@
 | 운영 체제 | 아키텍처 | 다운로드 | 상태 |
 |---|---|---|---|
 | Windows 10 / Windows 11 | 64-bit · x64 | [EXE 다운로드](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Setup.exe) | 다운로드 가능 |
-| Windows 7 SP1 | 64-bit · x64 | [EXE 다운로드](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x64.exe) | 실험 버전 |
-| Windows 7 SP1 | 32-bit · x86 | [EXE 다운로드](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x86.exe) | 실험 버전 |
+| Windows 7 / 8 / 8.1 | 64-bit · x64 | [EXE 다운로드](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x64.exe) | 실험 버전 |
+| Windows 7 / 8 / 8.1 | 32-bit · x86 | [EXE 다운로드](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x86.exe) | 실험 버전 |
 
-32비트 Windows 10에서는 x86을 선택하세요. 64비트 Windows 10 또는 Windows 11에서는 x64를 권장하며, x86 앱도 사용할 수 있습니다. Windows 7 SP1에서는 시스템에 맞는 실험 버전을 선택하세요. **제어판 → 시스템 → 시스템 종류**에서 확인할 수 있습니다.
+32비트 Windows 10에서는 x86을 선택하세요. 64비트 Windows 10 또는 Windows 11에서는 x64를 권장하며, x86 앱도 사용할 수 있습니다. Windows 7 / 8 / 8.1에서는 시스템에 맞는 실험 버전을 선택하세요. **제어판 → 시스템 → 시스템 종류**에서 확인할 수 있습니다.
 
-> **Windows 7용은 실험 버전입니다.** Windows Server 2022에서 빌드, 다운로드 엔진 테스트, 보조 도구 및 종속성 검사를 통과했습니다. 실제 Windows 7 기기에서 설치, 화면 동작, 브라우저 연동은 아직 검증하지 않았습니다. [호환성 세부 정보 (영어)](WINDOWS-BUILDS.md).
+> **Windows 7 / 8 / 8.1용은 실험 버전입니다.** Windows Server 2022에서 빌드, 다운로드 엔진 테스트, 보조 도구 및 종속성 검사를 통과했습니다. 실제 Windows 7 기기에서 설치, 화면 동작, 브라우저 연동은 아직 검증하지 않았습니다. [호환성 세부 정보 (영어)](WINDOWS-BUILDS.md).
 
 ## 확장 기능 업데이트 — v1.1.5
 

@@ -54,12 +54,12 @@ Download speed, available formats and resume support depend on the source and ne
 | Windows version | Architecture | Direct download | Status |
 |---|---|---|---|
 | Windows 10 / Windows 11 | 64-bit · x64 | [Download EXE](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Setup.exe) | Available |
-| Windows 7 SP1 | 64-bit · x64 | [Download EXE](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x64.exe) | Experimental |
-| Windows 7 SP1 | 32-bit · x86 | [Download EXE](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x86.exe) | Experimental |
+| Windows 7 / 8 / 8.1 | 64-bit · x64 | [Download EXE](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x64.exe) | Experimental |
+| Windows 7 / 8 / 8.1 | 32-bit · x86 | [Download EXE](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x86.exe) | Experimental |
 
-On 32-bit Windows 10, choose Win10/11 x86. On 64-bit Windows 10 or Windows 11, choose Win10/11 x64; the x86 app is also available. On Windows 7 SP1, choose the matching experimental x86 or x64 package. Check **Control Panel → System → System type** if unsure.
+On 32-bit Windows 10, choose Win10/11 x86. On 64-bit Windows 10 or Windows 11, choose Win10/11 x64; the x86 app is also available. On Windows 7 / 8 / 8.1, choose the matching experimental x86 or x64 package. Check **Control Panel → System → System type** if unsure.
 
-Windows 7 packages passed engine tests, helper smoke tests and import checks on Windows Server 2022. **Installation, GUI behavior and browser integration on an actual Windows 7 device have not been tested.** See [Windows build details](WINDOWS-BUILDS.md).
+Windows 7 / 8 / 8.1 packages passed engine tests, helper smoke tests and import checks on Windows Server 2022. **Installation, GUI behavior and browser integration on actual Windows 7 / 8 / 8.1 hardware have not been tested.** See [Windows build details](WINDOWS-BUILDS.md).
 
 ## Getting started
 
@@ -87,7 +87,7 @@ For Chromium browsers, enable Developer mode on the extensions page and load the
 
 ## Verification and release status
 
-Published version: **1.1.5**. It ships as the unified KeRoDownload-Setup.exe, the two experimental Windows 7 builds (x64 and x86) and the standalone extension packages v1.1.5. All quality checks pass, with 150 project tests and 12 extension test runs green. The Windows 7 builds remain experimental until tested on a real Windows 7 machine.
+Published version: **1.1.5**. It ships as the unified KeRoDownload-Setup.exe, the two experimental Windows 7 / 8 / 8.1 builds (x64 and x86) and the standalone extension packages v1.1.5. All quality checks pass, with 150 project tests and 12 extension test runs green. The Windows 7 / 8 / 8.1 builds remain experimental until tested on real hardware.
 
 The updater accepts signed releases from this repository. See [release preparation](RELEASING.md) for one-time signing setup, manual first installation and publishing from Actions.
 
