@@ -144,6 +144,31 @@ for pkg in windows-core-0.62.2 windows-0.62.2; do
 done
 python3 "$ROOT/tools/prepare-win7.py" --cargo-root "$CARGO_HOME"
 
+# The windows crates bundle their umbrella import library into their own
+# rlibs, so a patched copy on the -L path is not enough for
+# SystemParametersInfoForDpi: strip its stub from the registry copies in
+# this dedicated CARGO_HOME too, before the build consumes them.
+for pkg in "$GNU_CRATE-0.48.5" "$GNU_CRATE-0.52.6"; do
+  if ! ls -d "$CARGO_HOME"/registry/src/*/"$pkg" >/dev/null 2>&1; then
+    crate=$(echo "$CARGO_HOME"/registry/cache/*/"$pkg.crate")
+    src=$(echo "$CARGO_HOME"/registry/src/*)
+    if [ -f "$crate" ]; then
+      mkdir -p "$src/$pkg"
+      tar -xzf "$crate" -C "$src/$pkg" --strip-components=1
+      echo "   extracted $pkg for patching"
+    fi
+  fi
+  for lib in "$CARGO_HOME"/registry/src/*/"$pkg"/lib/libwindows.*.a; do
+    [ -f "$lib" ] || continue
+    if nm "$lib" 2>/dev/null | grep -q "SystemParametersInfoForDpi"; then
+      MEMBER=$(nm "$lib" | awk '/^[^ \t].*:$/ {m=$0} /SystemParametersInfoForDpi/ {print m; exit}' | tr -d ':')
+      "${TRIPLE_PREFIX}-ar" d "$lib" "$MEMBER"
+      "${TRIPLE_PREFIX}-ranlib" "$lib"
+      echo "   removed the SystemParametersInfoForDpi stub from the registry copy $pkg ($MEMBER)"
+    fi
+  done
+done
+
 mkdir -p "$ROOT/build-cache"
 SHIM_OBJ="$ROOT/build-cache/win7-compat-$ARCH.o"
 "${TRIPLE_PREFIX}-gcc" -O2 -c "$ROOT/tools/legacy/win7-compat.c" -o "$SHIM_OBJ"
