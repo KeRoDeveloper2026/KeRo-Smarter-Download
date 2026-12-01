@@ -1,17 +1,19 @@
 # Additional Windows builds
 
-The current v1.1.4 release includes four clearly named installers. `KeRoDownload-Setup.exe` is an identical compatibility alias for `KeRoDownload-v1.1.4-Win10_11-x64.exe`. All four approved preview installers were promoted without rebuilding.
-The **Additional Windows architectures** workflow supplements the existing release;
-it never replaces its installer or `version.json`.
+The current v1.1.5 release ships three Windows executables: the unified
+`KeRoDownload-Setup.exe` installer for Windows 10/11 and two experimental
+Windows 7 builds. The **Legacy Windows 7 builds** workflow supplements the
+existing release; it never replaces its installer or `version.json`.
 
 | Package | Rust target | Status |
 | --- | --- | --- |
-| `KeRoDownload-v1.1.4-Win10_11-x64.exe` | `x86_64-pc-windows-msvc` | Windows 10/11 x64 |
-| `KeRoDownload-v1.1.4-Win10_11-x86.exe` | `i686-pc-windows-msvc` | 32-bit app for Windows 10; Windows 11 runs x86 apps through compatibility support |
-| `KeRoDownload-v1.1.4-Win7-Experimental-x64.exe` | `x86_64-win7-windows-msvc` | Experimental, requires testing on Windows 7 SP1 |
-| `KeRoDownload-v1.1.4-Win7-Experimental-x86.exe` | `i686-win7-windows-msvc` | Experimental, requires testing on Windows 7 SP1 |
+| `KeRoDownload-Setup.exe` | `x86_64-pc-windows-msvc` | Windows 10/11 x64 |
+| `KeRoDownload-Win7-x64.exe` | `x86_64-win7-windows-gnu` | Experimental, requires testing on Windows 7 SP1 |
+| `KeRoDownload-Win7-x86.exe` | `i686-win7-windows-gnu` | Experimental, requires testing on Windows 7 SP1 |
 
-Windows 7 builds compile their own Rust standard library with nightly `build-std`.
+Windows 7 builds use the MinGW `*-win7-windows-gnu` targets on the stable
+toolchain; the legacy build script verifies the target standard-library
+package hash against `Cargo.lock` before building.
 They use the community `nicolaasjan/yt-dlp` Windows 7 builds, pinned to
 `2026.10.27.141215` and checked against their SHA-256 digests. Automatic yt-dlp
 self-update is disabled in these builds to prevent replacement with an official
