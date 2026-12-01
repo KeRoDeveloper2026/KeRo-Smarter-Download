@@ -133,7 +133,7 @@ echo "== Windows 7 compatibility preparation"
 export CARGO_HOME="$ROOT/build-cache/legacy-cargo"
 mkdir -p "$CARGO_HOME"
 ( cd "$ROOT" && cargo fetch --locked --target "$TARGET" )
-for pkg in windows-core-0.62.2 windows-0.62.2; do
+for pkg in windows-core-0.62.2 windows-0.62.2 i-slint-backend-winit-1.18.1; do
   if ! ls -d "$CARGO_HOME"/registry/src/*/"$pkg" >/dev/null 2>&1; then
     crate=$(echo "$CARGO_HOME"/registry/cache/*/"$pkg.crate")
     src=$(echo "$CARGO_HOME"/registry/src/*)
@@ -143,6 +143,7 @@ for pkg in windows-core-0.62.2 windows-0.62.2; do
   fi
 done
 python3 "$ROOT/tools/prepare-win7.py" --cargo-root "$CARGO_HOME"
+python3 "$ROOT/tools/legacy/patch-slint-dpi.py" --cargo-root "$CARGO_HOME"
 
 # The windows crates bundle their umbrella import library into their own
 # rlibs, so a patched copy on the -L path is not enough for
