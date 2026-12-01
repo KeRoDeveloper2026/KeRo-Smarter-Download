@@ -13,32 +13,31 @@
 
 Gerenciador de downloads para Windows, desenvolvido com **Rust** e **Slint**, com extensões de navegador e acompanhamento flutuante dos downloads.
 
-[![Release](https://img.shields.io/badge/release-v1.1.4-0EA5A4?style=flat-square)](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/tag/v1.1.4)
+[![Release](https://img.shields.io/badge/release-v1.1.5-0EA5A4?style=flat-square)](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/tag/v1.1.5)
 
 </div>
 
-## Downloads — v1.1.4
+## Downloads — v1.1.5
 
 **Totalmente gratuito para usar.** Escolha a versão do Windows e a arquitetura do seu sistema.
 
 | Sistema | Arquitetura | Download | Situação |
 |---|---|---|---|
-| Windows 10 / Windows 11 | 64-bit · x64 | [Baixar EXE](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.4/KeRoDownload-v1.1.4-Win10_11-x64.exe) | Disponível |
-| Windows 10 / Windows 11 | 32-bit · x86 | [Baixar EXE](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.4/KeRoDownload-v1.1.4-Win10_11-x86.exe) | Disponível |
-| Windows 7 SP1 | 64-bit · x64 | [Baixar EXE](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.4/KeRoDownload-v1.1.4-Win7-Experimental-x64.exe) | Experimental |
-| Windows 7 SP1 | 32-bit · x86 | [Baixar EXE](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.4/KeRoDownload-v1.1.4-Win7-Experimental-x86.exe) | Experimental |
+| Windows 10 / Windows 11 | 64-bit · x64 | [Baixar EXE](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Setup.exe) | Disponível |
+| Windows 7 SP1 | 64-bit · x64 | [Baixar EXE](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x64.exe) | Experimental |
+| Windows 7 SP1 | 32-bit · x86 | [Baixar EXE](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRoDownload-Win7-x86.exe) | Experimental |
 
 No Windows 10 de 32 bits, escolha x86. No Windows 10 ou Windows 11 de 64 bits, recomendamos x64; o aplicativo x86 também está disponível. No Windows 7 SP1, escolha a arquitetura correspondente. Confira em **Painel de Controle → Sistema → Tipo de sistema**.
 
 > **Windows 7: versões experimentais.** A compilação, os testes do mecanismo de download e as verificações das ferramentas e dependências passaram no Windows Server 2022. A instalação, a interface e a integração com navegadores ainda não foram testadas em um dispositivo real com Windows 7. [Detalhes de compatibilidade (inglês)](WINDOWS-BUILDS.md).
 
-## Atualização da extensão — v1.1.4
+## Atualização da extensão — v1.1.5
 
-Baixe o pacote adequado sem reinstalar o programa. Os instaladores v1.1.4 incluem a extensão 1.1.1; instaladores anteriores podem conter versões mais antigas. Extraia e carregue a nova pasta, desative cópias antigas duplicadas e atualize as páginas abertas. O pacote Chromium é destinado ao Chrome, Brave, Edge, Opera / Opera GX e Vivaldi no Windows. Safari e navegadores móveis não estão incluídos.
+Baixe o pacote adequado sem reinstalar o programa. Os instaladores v1.1.5 incluem a extensão 1.1.1; instaladores anteriores podem conter versões mais antigas. Extraia e carregue a nova pasta, desative cópias antigas duplicadas e atualize as páginas abertas. O pacote Chromium é destinado ao Chrome, Brave, Edge, Opera / Opera GX e Vivaldi no Windows. Safari e navegadores móveis não estão incluídos.
 
-- [Chromium — v1.1.4](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.4/KeRo-Extension-v1.1.4-Chromium.zip)
-- [Firefox 140+ — v1.1.4](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.4/KeRo-Extension-v1.1.4-Firefox.zip)
-- [Firefox 115 ESR / Win7 — v1.1.4 (Experimental)](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.4/KeRo-Extension-v1.1.4-Firefox-Win7.zip)
+- [Chromium — v1.1.5](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRo-Extension-v1.1.5-Chromium.zip)
+- [Firefox 140+ — v1.1.5](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRo-Extension-v1.1.5-Firefox.zip)
+- [Firefox 115 ESR / Win7 — v1.1.5 (Experimental)](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/download/v1.1.5/KeRo-Extension-v1.1.5-Firefox-Win7.zip)
 
 [Compatibilidade e limites dos testes (árabe / inglês)](BROWSERS.md)
 
@@ -70,7 +69,7 @@ Para obter o código-fonte completo, use **Code → Download ZIP**. No Windows, 
 
 A extensão se comunica localmente com o aplicativo e pode enviar os cookies e o contexto necessários ao download. Não compartilhe cookies, configurações confidenciais ou links privados. Baixe apenas conteúdo que você tenha autorização para acessar e salvar.
 
-[Todos os arquivos da versão](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/tag/v1.1.4) · [Guia técnico e situação da licença (inglês)](README.en.md) · [Relatar um problema](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/issues)
+[Todos os arquivos da versão](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/releases/tag/v1.1.5) · [Guia técnico e situação da licença (inglês)](README.en.md) · [Relatar um problema](https://github.com/KeRoDeveloper2026/KeRo-Smarter-Download/issues)
 
 Desenvolvido por **KeRo HaZem**.
 
