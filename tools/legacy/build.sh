@@ -93,6 +93,35 @@ if [ -n "${SUM:-}" ]; then
   fi
 fi
 
+# The lockfile also carries the 0.52.6 umbrella library (for the newer
+# windows-sys/windows crates); it has the same Windows 10+ stub, so give it
+# the same treatment and put the patched copy on the link path too.
+SUM2=$(awk -v n="$GNU_CRATE" '/^name = /{f=($3=="\""n"\"")} f&&/^version = "0.52.6"/{g=1} g&&/^checksum/{print $3; exit}' "$ROOT/Cargo.lock" | tr -d '"')
+LIBDIR2=""
+if [ -n "${SUM2:-}" ]; then
+  WORK="${WORK:-$ROOT/build-cache/legacy-winlibs}"
+  mkdir -p "$WORK"
+  CRATE_FILE2="$WORK/$GNU_CRATE-0.52.6.crate"
+  if [ ! -f "$CRATE_FILE2" ] || ! echo "$SUM2  $CRATE_FILE2" | sha256sum -c --status -; then
+    curl -sSfL --retry 3 -o "$CRATE_FILE2.part" "https://static.crates.io/crates/$GNU_CRATE/$GNU_CRATE-0.52.6.crate"
+    echo "$SUM2  $CRATE_FILE2.part" | sha256sum -c --status - || { echo "SHA-256 of $GNU_CRATE 0.52.6 is not the expected one" >&2; exit 1; }
+    mv "$CRATE_FILE2.part" "$CRATE_FILE2"
+  fi
+  LIBDIR2="$WORK/$GNU_CRATE-0.52.6/lib"
+  if [ ! -d "$LIBDIR2" ]; then
+    mkdir -p "$WORK/$GNU_CRATE-0.52.6"
+    tar -xzf "$CRATE_FILE2" -C "$WORK/$GNU_CRATE-0.52.6" --strip-components=1
+  fi
+  echo "   using $GNU_CRATE 0.52.6 import library from $LIBDIR2"
+  WINLIB2=$(echo "$LIBDIR2"/libwindows.*.a)
+  if nm "$WINLIB2" 2>/dev/null | grep -q "SystemParametersInfoForDpi"; then
+    MEMBER=$(nm "$WINLIB2" | awk '/^[^ \t].*:$/ {m=$0} /SystemParametersInfoForDpi/ {print m; exit}' | tr -d ':')
+    "${TRIPLE_PREFIX}-ar" d "$WINLIB2" "$MEMBER"
+    "${TRIPLE_PREFIX}-ranlib" "$WINLIB2"
+    echo "   removed the SystemParametersInfoForDpi import stub ($MEMBER) from the 0.52.6 library; win7-compat.c provides it"
+  fi
+fi
+
 # Windows 7 compatibility preparation — the same recipe the MSVC platform
 # builds use: retarget the three classic COM functions the windows crates
 # bind to combase.dll (Windows 8+) onto ole32.dll, which has provided them
@@ -143,6 +172,9 @@ if [ -n "${LIBDIR:-}" ]; then
   ENCODED="$ENCODED${SEP}-Lnative=$LIBDIR"
 fi
 ENCODED="$ENCODED${SEP}-Lnative=$SHIMLIBS"
+if [ -n "${LIBDIR2:-}" ]; then
+  ENCODED="$ENCODED${SEP}-Lnative=$LIBDIR2"
+fi
 export CARGO_ENCODED_RUSTFLAGS="$ENCODED"
 
 # winresource does not know the *-win7-windows-gnu triples and would fall
