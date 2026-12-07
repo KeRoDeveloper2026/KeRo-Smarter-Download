@@ -13,7 +13,7 @@ jobs:
     name: Engine tests (host)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - name: Run the engine test suite
         run: cargo test --locked -p swiftget-engine --no-fail-fast
@@ -31,7 +31,7 @@ jobs:
           - arch: x64
             target: x86_64-win7-windows-gnu
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rust-src
@@ -46,7 +46,7 @@ jobs:
           exe="$RUNNER_TEMP/win7-stage/KeRoDownload-Win7-${{ matrix.arch }}.exe"
           llvm-objdump -p "$exe" | grep -E "DLL Name|file format" || true
           cat "$exe.sha256"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: win7-${{ matrix.arch }}
           path: ${{ runner.temp }}/win7-stage/
